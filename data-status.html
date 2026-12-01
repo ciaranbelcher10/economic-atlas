@@ -239,6 +239,7 @@
   }
 })();
 </script>
+<template id="authModalTpl">
 <div class="auth-modal" id="authModal" hidden>
  <div class="auth-modal-backdrop" id="authModalBackdrop"></div>
  <div class="auth-modal-content">
@@ -303,6 +304,7 @@
  </div>
  </div>
 </div>
+</template>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script>
 <script>
 // The real, complete auth system extracted verbatim from the country
@@ -319,6 +321,8 @@
   // block (a separate IIFE, not sharing this function's local `sb`) can
   // reach the same client rather than creating a second connection.
   window.sb = sb;
+  // v2.0.23: the login modal ships inert in <template id="authModalTpl"> so its text is not page content; add it at the end of <body> before any modal element is looked up.
+  (function(){ var t = document.getElementById("authModalTpl"); if (t && !document.getElementById("authModal")) { document.body.appendChild(t.content.cloneNode(true)); t.parentNode.removeChild(t); } })();
   var authBtn = document.getElementById("authBtn");
   var authModal = document.getElementById("authModal");
   var authModalBackdrop = document.getElementById("authModalBackdrop");
@@ -640,6 +644,7 @@
  figures are the latest published observations and are subject to revision.
  Ideas or corrections are welcome.
  <div class="lnk-row"><a class="rk-btn sm" href="contact">Get in touch</a><a class="rk-btn sm" href="privacy">Privacy</a><a class="rk-btn sm" href="terms">Terms</a></div>
+ <p class="foot-author" style="margin:14px 0 0;font-size:13px;color:var(--ink2)">Built by Ciaran Belcher, economist. <a class="rk-btn sm" href="about#author">About the author</a></p>
 </footer>
 </div>
 

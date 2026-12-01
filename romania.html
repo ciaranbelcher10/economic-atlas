@@ -477,6 +477,7 @@ button.mtoggle.fx-all{background:#8A5A3C; border-color:#8A5A3C; color:#fff;}
  </div>
  </div>
 </div>
+<template id="authModalTpl">
 <div class="auth-modal" id="authModal" hidden>
  <div class="auth-modal-backdrop" id="authModalBackdrop"></div>
  <div class="auth-modal-content">
@@ -541,6 +542,7 @@ button.mtoggle.fx-all{background:#8A5A3C; border-color:#8A5A3C; color:#fff;}
  </div>
  </div>
 </div>
+</template>
 <div class="modal" id="welcomeProModal" hidden>
  <div class="modal-backdrop" id="welcomeProBackdrop"></div>
  <div class="modal-content">
@@ -675,6 +677,8 @@ button.mtoggle.fx-all{background:#8A5A3C; border-color:#8A5A3C; color:#fff;}
   // block (a separate IIFE, not sharing this function's local `sb`) can
   // reach the same client rather than creating a second connection.
   window.sb = sb;
+  // v2.0.23: the login modal ships inert in <template id="authModalTpl"> so its text is not page content; add it at the end of <body> before any modal element is looked up.
+  (function(){ var t = document.getElementById("authModalTpl"); if (t && !document.getElementById("authModal")) { document.body.appendChild(t.content.cloneNode(true)); t.parentNode.removeChild(t); } })();
   var authBtn = document.getElementById("authBtn");
   var authModal = document.getElementById("authModal");
   var authModalBackdrop = document.getElementById("authModalBackdrop");
@@ -1848,6 +1852,7 @@ document.addEventListener("DOMContentLoaded", function(){
  Data: Eurostat, the OECD, the IMF, the Bank for International Settlements, the European Central Bank, the World Bank, the National Institute of Statistics (INS), the National Bank of Romania and FRED, Federal Reserve Bank of St. Louis. Figures are the latest published and may be revised.
  <div class="lnk-row"><a class="ea-btn sm" href="https://ec.europa.eu/eurostat">Eurostat</a><a class="ea-btn sm" href="https://www.oecd.org">OECD</a><a class="ea-btn sm" href="https://www.imf.org">IMF</a><a class="ea-btn sm" href="https://www.bis.org">Bank for International Settlements</a><a class="ea-btn sm" href="https://www.ecb.europa.eu">European Central Bank</a><a class="ea-btn sm" href="https://data.worldbank.org">World Bank</a><a class="ea-btn sm" href="https://insse.ro/cms/en">National Institute of Statistics (INS)</a><a class="ea-btn sm" href="https://www.bnr.ro/Home.aspx">National Bank of Romania</a><a class="ea-btn sm" href="https://fred.stlouisfed.org">FRED</a><a class="ea-btn sm" href="contact">Get in touch</a><a class="ea-btn sm" href="privacy">Privacy</a><a class="ea-btn sm" href="terms">Terms</a></div>
  <span id="lastUpdated" class="lastupdated"></span>
+ <p class="foot-author" style="margin:14px 0 0;font-size:13px;color:var(--ink2)">Built by Ciaran Belcher, economist. <a class="ea-btn sm" href="about#author">About the author</a></p>
 </footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>

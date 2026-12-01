@@ -433,6 +433,7 @@ footer.dash-foot{margin-top:36px; font-size:12.5px; color:var(--ink2); border-to
  </div>
  </div>
 </div>
+<template id="authModalTpl">
 <div class="auth-modal" id="authModal" hidden>
  <div class="auth-modal-backdrop" id="authModalBackdrop"></div>
  <div class="auth-modal-content">
@@ -497,6 +498,7 @@ footer.dash-foot{margin-top:36px; font-size:12.5px; color:var(--ink2); border-to
  </div>
  </div>
 </div>
+</template>
 <div class="modal" id="welcomeProModal" hidden>
  <div class="modal-backdrop" id="welcomeProBackdrop"></div>
  <div class="modal-content">
@@ -632,6 +634,8 @@ footer.dash-foot{margin-top:36px; font-size:12.5px; color:var(--ink2); border-to
   var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   window.sb = sb; // the multi-dashboard code lives in a later, separate
   // <script> block and has no access to this closure's own `sb` otherwise
+  // v2.0.23: the login modal ships inert in <template id="authModalTpl"> so its text is not page content; add it at the end of <body> before any modal element is looked up.
+  (function(){ var t = document.getElementById("authModalTpl"); if (t && !document.getElementById("authModal")) { document.body.appendChild(t.content.cloneNode(true)); t.parentNode.removeChild(t); } })();
   var authBtn = document.getElementById("authBtn");
   var authModal = document.getElementById("authModal");
   var authModalBackdrop = document.getElementById("authModalBackdrop");
@@ -2869,6 +2873,7 @@ footer.dash-foot{margin-top:36px; font-size:12.5px; color:var(--ink2); border-to
  <footer class="dash-foot">
  Figures come from the same data as each country page. Pinned tiles are saved to your account when you are logged in.
  <div class="lnk-row"><a class="ea-btn sm" href="privacy">Privacy</a><a class="ea-btn sm" href="terms">Terms</a></div>
+ <p class="foot-author" style="margin:14px 0 0;font-size:13px;color:var(--ink2)">Built by Ciaran Belcher, economist. <a class="ea-btn sm" href="about#author">About the author</a></p>
 </footer>
 </div>
 </div>

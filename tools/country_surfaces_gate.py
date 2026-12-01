@@ -131,6 +131,10 @@ def main():
     probe = page("tools/probe_external_all.py")
     slugs = dict(re.findall(r'"([^"]+)": "([a-z-]+)"', alerts[alerts.index("COUNTRY_SLUGS = {"):alerts.index("\n}", alerts.index("COUNTRY_SLUGS = {"))]))
     regions = obj(chooser, "REGIONS")
+    # v2.0.23: Google requires every Dataset to carry a 50 to 5,000 character description
+    cat = [b for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', idx, re.S) if '"DataCatalog"' in b]
+    for d in (json.loads(cat[0])["dataset"] if cat else []):
+        check(50 <= len(d.get("description") or "") <= 5000, f"{d.get('name')}: DataCatalog Dataset description missing or not 50 to 5,000 characters")
     for n, c in countries.items():
         check(f'"name": {json.dumps(g.PLACE_NAME.get(n, n) + " economic data")}' in idx, f"{n}: no Dataset in index.html's DataCatalog")
         check(json.dumps(n) in regions, f"{n}: not in chooser.js REGIONS (Chartmaker/Dashboard region pickers)")

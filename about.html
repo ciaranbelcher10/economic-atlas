@@ -48,6 +48,20 @@
 @media (max-width:640px){.src-list{grid-template-columns:1fr;gap:2px;}.src-list dd{margin-bottom:8px;}}
 </style>
 <style>/* v1.9.137: the caption runs the full width of the page */ .doc-wrap .ind-head .ind-lede{max-width:none;}</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Person",
+ "@id": "https://theeconomicatlas.com/about#author",
+ "name": "Ciaran Belcher",
+ "jobTitle": "Economist",
+ "url": "https://theeconomicatlas.com/about#author",
+ "alumniOf": {
+  "@type": "CollegeOrUniversity",
+  "name": "University of Southampton"
+ }
+}
+</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "AboutPage", "name": "About", "url": "https://theeconomicatlas.com/about", "publisher": {"@type": "Organization", "name": "The Economic Atlas", "url": "https://theeconomicatlas.com"}, "isPartOf": {"@type": "WebSite", "name": "The Economic Atlas", "url": "https://theeconomicatlas.com"}, "description": "What The Economic Atlas is, where its data comes from, how often it updates and how to cite it."}</script>
 </head>
 <body>
@@ -190,6 +204,7 @@
  </div>
  </div>
 </div>
+<template id="authModalTpl">
 <div class="auth-modal" id="authModal" hidden>
  <div class="auth-modal-backdrop" id="authModalBackdrop"></div>
  <div class="auth-modal-content">
@@ -254,6 +269,7 @@
  </div>
  </div>
 </div>
+</template>
 <div class="modal" id="welcomeProModal" hidden>
  <div class="modal-backdrop" id="welcomeProBackdrop"></div>
  <div class="modal-content">
@@ -384,6 +400,8 @@
   var SUPABASE_URL = "https://skluvrxnuibkordzgtmu.supabase.co";
   var SUPABASE_KEY = "sb_publishable_p6_GqrC8qcNC6KwPE46hkw_qdWQTuyT";
   var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // v2.0.23: the login modal ships inert in <template id="authModalTpl"> so its text is not page content; add it at the end of <body> before any modal element is looked up.
+  (function(){ var t = document.getElementById("authModalTpl"); if (t && !document.getElementById("authModal")) { document.body.appendChild(t.content.cloneNode(true)); t.parentNode.removeChild(t); } })();
   var authBtn = document.getElementById("authBtn");
   var authModal = document.getElementById("authModal");
   var authModalBackdrop = document.getElementById("authModalBackdrop");
@@ -1242,6 +1260,10 @@
 <h2>What this is</h2>
 <p>The Economic Atlas publishes official economic statistics, updated automatically from source. It covers <span id="aboutCount">a wide range of economies</span>.</p>
 </section>
+<section class="panel ind-panel doc-sec" id="author">
+<h2>Who builds it</h2>
+<p>The Economic Atlas is built and maintained by Ciaran Belcher, an economist. He holds a first-class BSc in Economics and Finance from the University of Southampton.</p>
+</section>
 <section class="panel ind-panel doc-sec" id="where-the-data-comes-from">
 <h2>Where the data comes from</h2>
 <h3>International sources</h3>
@@ -1314,6 +1336,7 @@
 </main>
 <footer class="ind-wrap doc-foot">The Economic Atlas · Data from national statistical offices, used under open licences.
  <div class="lnk-row"><a class="ea-btn sm" href="privacy">Privacy</a><a class="ea-btn sm" href="terms">Terms</a></div>
+ <p class="foot-author" style="margin:14px 0 0;font-size:13px;color:var(--ink2)">Built by Ciaran Belcher, economist.</p>
 </footer>
 
 <script>

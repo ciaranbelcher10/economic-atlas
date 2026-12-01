@@ -548,7 +548,15 @@ def step_index_catalog(s):
     if not m or '"@type": "DataCatalog"' not in t[:m.start()]:
         die("index.html: DataCatalog dataset list not found")
     url = f'https://theeconomicatlas.com/{s["slug"]}'
+    # v2.0.23: Google requires a Dataset description (50 to 5,000 characters); same text as tools/migrate_v223.py
+    import catalog_text
+    try:
+        keys = json.load(open(ROOT / f'data-{s["code"]}.json', encoding="utf-8"))["series"]
+    except (OSError, ValueError, KeyError):
+        keys = []
+    desc = catalog_text.dataset_description(s["name"], keys)
     block = (',\n  {\n   "@type": "Dataset",\n   "name": ' + json.dumps(s["name"] + " economic data") + ',\n'
+             '   "description": ' + json.dumps(desc) + ',\n'
              f'   "url": "{url}",\n   "spatialCoverage": {{\n    "@type": "Place",\n    "name": {json.dumps(s["name"])}\n   }},\n'
              '   "isAccessibleForFree": true,\n   "distribution": {\n    "@type": "DataDownload",\n'
              f'    "encodingFormat": "application/json",\n    "contentUrl": "https://theeconomicatlas.com/feeds/{s["slug"]}.json"\n   }}\n  }}')
