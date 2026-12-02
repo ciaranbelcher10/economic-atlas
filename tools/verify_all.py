@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify every figure the Atlas serves, raw and transformed, against a source outside the Atlas.
 
-Run from the repo root on a machine with normal internet access (Ciaran's Mac):
+Run from the repo root on a machine with normal internet access (a local Mac):
 
     SSL_CERT_FILE=$(python3 -m certifi) python3 tools/verify_all.py
     SSL_CERT_FILE=$(python3 -m certifi) python3 tools/verify_all.py uk de     # some economies only

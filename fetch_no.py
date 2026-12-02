@@ -108,7 +108,7 @@ still the genuine test):
   the IMF WEO FRED family has already been shown NOT to exist for
   every country (400 Bad Request for Denmark and Ireland during the
   v1.1.6 build). CHECK THE FIRST REAL ACTIONS LOG: if this fails for
-  Norway as expected, it's a genuine gap to flag to Ciaran for a
+  Norway as expected, it's a genuine gap to flag for a
   follow-up session (Statistics Norway / SSB direct scraping is the
   likely eventual fix), not a bug to silently patch over.
 """

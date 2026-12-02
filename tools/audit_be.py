@@ -1,5 +1,5 @@
 """Pre-launch audit of data-be.json. Nothing about Belgium is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against Statbel's, the NBB's and Eurostat's releases matches.
 
     python3 tools/audit_be.py                 # data-be.json, with cross-checks

@@ -1,5 +1,5 @@
 """Pre-launch audit of data-lt.json. Nothing about Lithuania is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against the State Data Agency's (Statistics Lithuania), the Bank of Lithuania's and Eurostat's releases matches.
 
     python3 tools/audit_lt.py                 # data-lt.json, with cross-checks

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v1.9.66: no links inside running text anywhere on the site.
 
-Ciaran's rule: every destination is a button, never an underlined link in a
+House rule: every destination is a button, never an underlined link in a
 sentence. A link counts as "in running text" when it sits inside a p, li, td,
 th, dd, footer, figcaption, blockquote, small or label element and carries no
 button class. Navigation (<nav>, menus, dropdowns) is not running text.

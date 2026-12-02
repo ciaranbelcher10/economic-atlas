@@ -1,5 +1,5 @@
 """Pre-launch audit of data-my.json. Nothing about Malaysia is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against DOSM's releases matches.
 
     python3 tools/audit_my.py                 # data-my.json, with cross-checks

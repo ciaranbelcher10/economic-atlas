@@ -23,7 +23,7 @@ series_guard carries the previous one over.
   index from the OECD (oecd_prices.fetch_cpi_index, as Australia), with the
   annual and quarterly rates computed from it to Stats NZ's one decimal
   place; tools/audit_nz.py checks them against BIS's independent copy and
-  Ciaran's spot-check against Stats NZ's release.
+  a spot-check against Stats NZ's release.
 - unemployment: OECD infra-annual labour statistics (DF_IALFS_UNE_M), 15+,
   seasonally adjusted, QUARTERLY (the Household Labour Force Survey is
   quarterly).

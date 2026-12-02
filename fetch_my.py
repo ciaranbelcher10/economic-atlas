@@ -196,7 +196,7 @@ def fetch_gdp_growth() -> tuple[list, str]:
     OpenDOSM's gdp_qtr_real_sa serves DOSM's seasonally adjusted real GDP
     LEVELS ("abs") only. The q/q rate DOSM headlines is the change in those
     levels, so it is computed from them to DOSM's one decimal place; the
-    audit checks the result against the levels and Ciaran's spot-check
+    audit checks the result against the levels and a spot-check
     against DOSM's release. The "growth_qoq" in gdp_qtr_real is the change
     in the UNADJUSTED level (21.1% in 2020-Q3), so it is used only if the
     adjusted table disappears, and then labelled not seasonally adjusted."""

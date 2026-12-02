@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v1.9.136 text review pass 2: the (i) text, chart text and source lines on every country page.
 
-Rules (claude/v1.9.135-text-review.md, plus Ciaran's 15 Nov notes on Turkey):
+Rules (claude/v1.9.135-text-review.md, plus the 15 Nov notes on Turkey):
   - A tile's source line is the publisher and series code only. Tiles render it through eaShortSrc(), so
     every tile is the same height whatever its source string says; the (i) and the chart keep the full line.
   - A source line is one sentence: the publisher, the series, its basis. Explanations of why that source was

@@ -1,5 +1,5 @@
 """Pre-launch audit of data-lv.json. Nothing about Latvia is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against CSB's, Latvijas Banka's and Eurostat's releases matches.
 
     python3 tools/audit_lv.py                 # data-lv.json, with cross-checks

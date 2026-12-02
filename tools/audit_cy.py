@@ -1,5 +1,5 @@
 """Pre-launch audit of data-cy.json. Nothing about Cyprus is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against CYSTAT's, the Central Bank of Cyprus's and Eurostat's releases matches.
 
     python3 tools/audit_cy.py                 # data-cy.json, with cross-checks

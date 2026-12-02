@@ -26,13 +26,13 @@ exists; the sequence below is how a country is actually added now.
 |---|---|---|
 | 1. Probe | `FRED_API_KEY=... python3 tools/probe_country.py MYS MY "Malaysia" --fx DEXMAUS > probe_my.txt` (Claude Code, not the sandbox) | tool |
 | 2. Choose sources | one source per site key, from the probe's listings | **judgement** |
-| 3. Fetch + audit | `fetch_<code>.py` from `fetch_cn.py`; `tools/audit_<code>.py` from `tools/audit_cn.py`; Ciaran spot-checks against the national releases | **judgement** |
+| 3. Fetch + audit | `fetch_<code>.py` from `fetch_cn.py`; `tools/audit_<code>.py` from `tools/audit_cn.py`; Spot-check against the national releases | **judgement** |
 | 4. Citations | write `data-metric-sources.json["<Name>"]`, every served key, wording matching the fetch labels | **judgement** |
 | 5. Spec | fill `tools/country_specs/<code>.json` (see `my.json`) | tool-checked |
 | 6. Wire | `python3 tools/add_country.py tools/country_specs/<code>.json` | tool |
 | 7. Page | `python3 tools/build_country_page.py tools/country_specs/<code>.json` | tool |
 | 8. Gate | `python3 tools/country_surfaces_gate.py` plus the usual gates and a simulated generation | tool |
-| 9. Workflows | paste the YAML `add_country.py` prints (workflows are never edited by tools) | Ciaran |
+| 9. Workflows | paste the YAML `add_country.py` prints (workflows are never edited by tools) | By hand |
 
 `add_country.py --check` reports what it would change without writing.
 Re-running it is safe: a surface that already carries the country is left

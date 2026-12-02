@@ -1,5 +1,5 @@
 """Pre-launch audit of data-si.json. Nothing about Slovenia is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against SURS's, Banka Slovenije's and Eurostat's releases matches.
 
     python3 tools/audit_si.py                 # data-si.json, with cross-checks

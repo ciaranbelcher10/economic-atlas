@@ -1,5 +1,5 @@
 """Pre-launch audit of data-bg.json. Nothing about Bulgaria is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against the National Statistical Institute's (NSI), the Bulgarian National Bank's (BNB) and Eurostat's releases matches.
 
     python3 tools/audit_bg.py                 # data-bg.json, with cross-checks

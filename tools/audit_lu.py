@@ -1,5 +1,5 @@
 """Pre-launch audit of data-lu.json. Nothing about Luxembourg is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against STATEC's, the Banque centrale du Luxembourg's and Eurostat's releases matches.
 
     python3 tools/audit_lu.py                 # data-lu.json, with cross-checks

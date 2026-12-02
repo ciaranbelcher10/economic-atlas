@@ -14,12 +14,8 @@
    text from tools/catalog_text.py, built from the series its data file
    serves. tools/add_country.py writes the same text for new countries.
 
-3. Authorship. Every page with a footer (not 404.html or the embeds) ends
-   its footer with "Built by Ciaran Belcher, economist." and an "About the
-   author" button to about#author; generate_indicator_pages.FOOTER_HTML gets
-   the same line so regenerated pages keep it. about.html gains a "Who
-   builds it" section (#author) and a Person JSON-LD node; index.html's
-   Organization node gains that Person as founder.
+3. (Authorship: withdrawn in v2.0.23.1. The footer author line, the About
+   section and the Person schema were all removed; this script adds none of them.)
 
 Run on deploy (idempotent; a second run prints "nothing to do"):
     python3 tools/migrate_v223.py
@@ -87,54 +83,6 @@ def migrate_catalog(s: str) -> tuple[str, int]:
     return out, n
 
 
-AUTHOR_NAME = "Ciaran Belcher"
-AUTHOR_LINE = ('<p class="foot-author" style="margin:14px 0 0;font-size:13px;color:var(--ink2)">'
-               'Built by Ciaran Belcher, economist.{btn}</p>\n')
-PERSON = {"@type": "Person", "@id": "https://theeconomicatlas.com/about#author", "name": AUTHOR_NAME,
-          "jobTitle": "Economist", "url": "https://theeconomicatlas.com/about#author",
-          "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Southampton"}}
-ABOUT_SECTION = (
-    '<section class="panel ind-panel doc-sec" id="author">\n<h2>Who builds it</h2>\n'
-    '<p>The Economic Atlas is built and maintained by Ciaran Belcher, an economist. '
-    'He holds a first-class BSc in Economics and Finance from the University of Southampton.</p>\n</section>\n')
-
-
-def author_footer(s: str, rel: str) -> tuple[str, bool]:
-    """Add the author line at the end of the page's last footer."""
-    if 'class="foot-author"' in s or rel in ("404.html",) or rel.startswith("embed"):
-        return s, False
-    i = s.rfind("<footer")
-    j = s.find("</footer>", i)
-    if i < 0 or j < 0:
-        return s, False
-    foot = s[i:j]
-    cls = "rk-btn" if 'class="rk-btn' in foot else "ea-btn"
-    pre = "../" if "/" in rel else ""
-    btn = "" if rel == "about.html" else f' <a class="{cls} sm" href="{pre}about#author">About the author</a>'
-    line = AUTHOR_LINE.format(btn=btn)
-    k = j
-    while k > i and s[k - 1] == " ":
-        k -= 1
-    return s[:k] + (" " if s[k - 1] == "\n" else "\n ") + line + s[k:], True
-
-
-def author_schema(rel: str, s: str) -> tuple[str, bool]:
-    import json
-    if rel == "about.html" and 'id="author"' not in s:
-        a = s.index('<section class="panel ind-panel doc-sec" id="where-the-data-comes-from">')
-        s = s[:a] + ABOUT_SECTION + s[a:]
-        b = s.index('<script type="application/ld+json">')
-        s = s[:b] + '<script type="application/ld+json">\n' + json.dumps(dict({"@context": "https://schema.org"}, **PERSON), indent=1) + "\n</script>\n" + s[b:]
-        return s, True
-    if rel == "index.html" and '"founder"' not in s:
-        old = '"logo": "https://theeconomicatlas.com/og-image.png"\n    },'
-        if s.count(old) != 1:
-            raise SystemExit("migrate_v223: index.html Organization node not found")
-        founder = ',\n      "founder": {"@id": "https://theeconomicatlas.com/about#author", "@type": "Person", "name": "Ciaran Belcher"}'
-        return s.replace(old, old[:-len("\n    },")] + founder + "\n    },", 1), True
-    return s, False
-
-
 def files() -> list:
     out = []
     for pat in ("*.html", "*/*.html", "*/*/*.html"):
@@ -144,22 +92,11 @@ def files() -> list:
 
 def main() -> int:
     changed = 0
-    authored = 0
     for f in files() + [os.path.join(ROOT, "generate_indicator_pages.py")]:
         rel = os.path.relpath(f, ROOT).replace(os.sep, "/")
         s = open(f, encoding="utf-8").read()
         new, did = migrate_text(s)
         changed += did
-        if rel == "generate_indicator_pages.py":
-            if 'class="foot-author"' not in new:
-                a = new.index('FOOTER_HTML = """<footer>')
-                b = new.index('</footer>', a)
-                new = new[:b] + " " + AUTHOR_LINE.format(btn=' <a class="rk-btn sm" href="../about#author">About the author</a>') + new[b:]
-                authored += 1
-        else:
-            new, a1 = author_footer(new, rel)
-            new, a2 = author_schema(rel, new)
-            authored += a1 or a2
         if new != s:
             open(f, "w", encoding="utf-8").write(new)
     idx = os.path.join(ROOT, "index.html")
@@ -167,9 +104,8 @@ def main() -> int:
     new, n = migrate_catalog(s)
     if n:
         open(idx, "w", encoding="utf-8").write(new)
-    if changed or n or authored:
-        print(f"migrate_v223: modal moved to a template in {changed} file(s); {n} catalog description(s) added; "
-              f"author line or schema added in {authored} file(s)")
+    if changed or n:
+        print(f"migrate_v223: modal moved to a template in {changed} file(s); {n} catalog description(s) added")
     else:
         print("migrate_v223: nothing to do")
     return 0

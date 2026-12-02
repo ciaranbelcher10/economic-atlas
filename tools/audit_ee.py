@@ -1,5 +1,5 @@
 """Pre-launch audit of data-ee.json. Nothing about Estonia is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against Statistics Estonia's, Eesti Pank's and Eurostat's releases matches.
 
     python3 tools/audit_ee.py                 # data-ee.json, with cross-checks

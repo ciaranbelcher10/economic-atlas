@@ -1,5 +1,5 @@
 """Pre-launch audit of data-fi.json. Nothing about Finland is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against Statistics Finland's, the Bank of Finland's and Eurostat's releases matches.
 
     python3 tools/audit_fi.py                 # data-fi.json, with cross-checks

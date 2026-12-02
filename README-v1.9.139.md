@@ -2,7 +2,7 @@
 
 Built on `4d8be88`. Final pre-launch package: data fixes, the save, open and export faults found in testing, and one number format on every surface.
 
-## Save, open and export (from Ciaran's testing, 16 Nov 2026)
+## Save, open and export (from testing, 16 Nov 2026)
 
 - **Compare, Customise & export would not download in Bar view.** The filename step read a variable that is private to the page script, threw, and left both buttons on "Exporting…". PNG and SVG now download in Bar and Line views, with and without Per capita.
 - **Compare CSV had an empty Date column.** Bar rows now carry their year (or "2016 to 2025" for a change). US$ figures now name their unit, and a per-person line download is in whole currency units, as the bar download already was.

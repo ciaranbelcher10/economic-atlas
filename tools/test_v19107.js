@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* v1.9.107 Chartmaker phone gallery: Ciaran's three saved showcase charts (Policy rates, G7 unemployment,
+/* v1.9.107 Chartmaker phone gallery: three saved showcase charts (Policy rates, G7 unemployment,
  * UK trade balance), each loaded exactly as saved, with ?ex= links for the two new ones.
  * Run: NODE_PATH=/tmp/node_modules node tools/test_v19107.js */
 const fs = require("fs"), path = require("path");

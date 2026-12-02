@@ -1,5 +1,5 @@
 """Pre-launch audit of data-gr.json. Nothing about Greece is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against ELSTAT's, the Bank of Greece's and Eurostat's releases matches.
 
     python3 tools/audit_gr.py                 # data-gr.json, with cross-checks

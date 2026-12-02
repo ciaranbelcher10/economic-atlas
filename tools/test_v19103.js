@@ -43,9 +43,9 @@ const mk = () => ({ attrs:{}, cls:new Set(), innerHTML:"", textContent:"", title
   classList:null });
 const b = mk(); b.classList = { add:c=>b.cls.add(c), remove:c=>b.cls.delete(c) };
 const ctx = { authBtn:b, window:{} }; vm.createContext(ctx); vm.runInContext(body, ctx);
-ctx.updateAuthUI({ user:{ email:"ciaran@example.com", id:"u1" } });
+ctx.updateAuthUI({ user:{ email:"chris@example.com", id:"u1" } });
 ok(b.innerHTML === '<span class="acct-i" aria-hidden="true">C</span>Account', "signed in: C + Account, got " + b.innerHTML);
-ok(b.title === "Signed in as ciaran@example.com" && /ciaran@example\.com/.test(b.attrs["aria-label"]) && b.cls.has("signed-in"), "email kept in tooltip and label");
+ok(b.title === "Signed in as chris@example.com" && /chris@example\.com/.test(b.attrs["aria-label"]) && b.cls.has("signed-in"), "email kept in tooltip and label");
 ctx.updateAuthUI({ user:{ email:"<b>x@y", id:"u2" } });
 ok(b.innerHTML === '<span class="acct-i" aria-hidden="true">?</span>Account', "odd first character becomes ?, nothing injected");
 ctx.updateAuthUI(null);

@@ -56,7 +56,7 @@ const b = { attrs:{}, cls:new Set(), innerHTML:"", textContent:"", title:"", set
 b.classList = { add:c => b.cls.add(c), remove:c => b.cls.delete(c) };
 const c3 = { authBtn:b, window:{} }; vm.createContext(c3); vm.runInContext(body, c3);
 const ini = em => { c3.updateAuthUI({ user:{ email:em, id:"u" } }); const m = b.innerHTML.match(/^<span class="acct-i" aria-hidden="true">(.*)<\/span>Account$/); return m ? m[1] : "BAD " + b.innerHTML; };
-const want = { "ciaran@x.com":"C", "9am@x":"9", "élodie@x":"É", "ödön@x":"Ö", "ßen@x":"ß", "Ωmega@x":"Ω", "李雷@x":"李", "ابن@x":"ا", "_a@x":"?", "+n@x":"?", "<b>@x":"?", "😀@x":"?", "\u0301a@x":"?", "":"?" };
+const want = { "chris@x.com":"C", "9am@x":"9", "élodie@x":"É", "ödön@x":"Ö", "ßen@x":"ß", "Ωmega@x":"Ω", "李雷@x":"李", "ابن@x":"ا", "_a@x":"?", "+n@x":"?", "<b>@x":"?", "😀@x":"?", "\u0301a@x":"?", "":"?" };
 for (const [em, w] of Object.entries(want)) ok(ini(em) === w, `initial for ${JSON.stringify(em)} is ${w}, got ${ini(em)}`);
 console.log(`test_v19104: ${checks} checks, ${failures} failures`);
 process.exit(failures ? 1 : 0);

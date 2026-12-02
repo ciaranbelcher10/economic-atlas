@@ -1,5 +1,5 @@
 """Pre-launch audit of data-cz.json. Nothing about Czechia is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against CZSO's, the Czech National Bank's and Eurostat's releases matches.
 
     python3 tools/audit_cz.py                 # data-cz.json, with cross-checks

@@ -1,6 +1,6 @@
 """Pre-launch audit of data-nz.json. Nothing about New Zealand is shown to
 users until this passes on a file written by the real pipeline, and
-Ciaran's spot-check against Stats NZ's and the Reserve Bank's releases
+a spot-check against Stats NZ's and the Reserve Bank's releases
 matches.
 
     python3 tools/audit_nz.py                 # data-nz.json, with cross-checks

@@ -1,5 +1,5 @@
 """Pre-launch audit of data-hr.json. Nothing about Croatia is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against the Croatian Bureau of Statistics' (DZS), the Croatian National Bank's (HNB) and Eurostat's releases matches.
 
     python3 tools/audit_hr.py                 # data-hr.json, with cross-checks

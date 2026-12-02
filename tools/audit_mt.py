@@ -1,5 +1,5 @@
 """Pre-launch audit of data-mt.json. Nothing about Malta is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against the NSO's, the Central Bank of Malta's and Eurostat's releases matches.
 
     python3 tools/audit_mt.py                 # data-mt.json, with cross-checks

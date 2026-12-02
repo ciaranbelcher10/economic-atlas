@@ -1,5 +1,5 @@
 """Pre-launch audit of data-pt.json. Nothing about Portugal is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against INE's, the Banco de Portugal's and Eurostat's releases matches.
 
     python3 tools/audit_pt.py                 # data-pt.json, with cross-checks

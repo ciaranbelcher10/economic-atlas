@@ -39,7 +39,9 @@ import urllib.request
 
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY")
 ALERT_FROM = "alerts@theeconomicatlas.com"
-ALERT_TO = "ciaranbelcher@gmail.com"
+# v2.0.23.1: the recipient is a repo secret, not written in the code. To re-enable alerts, add the
+# ALERT_EMAIL_TO secret and pass it in the step's env alongside RESEND_API_KEY.
+ALERT_TO = os.environ.get("ALERT_EMAIL_TO")
 
 FAIL_LINE_RE = re.compile(r"^FAIL\s+(\S+)\s+(.*)$", re.MULTILINE)
 TRACEBACK_RE = re.compile(
@@ -147,8 +149,8 @@ def build_email_body(freshness, soft_failures, hard_crashes):
 
 
 def send_alert(subject, body):
-    if not RESEND_API_KEY:
-        print("RESEND_API_KEY not set -- skipping email, see summary above.")
+    if not RESEND_API_KEY or not ALERT_TO:
+        print("RESEND_API_KEY or ALERT_EMAIL_TO not set -- skipping email, see summary above.")
         return
     payload = json.dumps({
         "from": f"Economic Atlas Pipeline <{ALERT_FROM}>",

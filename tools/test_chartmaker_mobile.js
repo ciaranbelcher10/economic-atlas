@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* v1.9.107: gallery is three of Ciaran's saved charts (Policy rates first, chip row shown).
+/* v1.9.107: gallery is three saved showcase charts (Policy rates first, chip row shown).
  * v1.9.82: phones open straight on Policy Rates (never the UK CPI starter), no chip row for a single
  * example, narrower phone canvas with bigger axis text, at most 5 x labels, footer band cropped; desktop unchanged.
- * v1.9.81: gallery is one placeholder (Ciaran's Policy Rates chart, loaded as styled); footer wrap
+ * v1.9.81: gallery is one placeholder (the saved Policy Rates chart, loaded as styled); footer wrap
  * reserves the "Source: " prefix; an auto snapshot-date legend title clears when leaving Bar.
  * v1.9.80 Chartmaker on phones: example gallery + live chart instead of the "bigger screen" dead end,
  * "Send this to my desktop" link (?ex=key opens the same example on any screen), saved charts read-only
@@ -66,7 +66,7 @@ const seriesNames = d => [...d.querySelectorAll("#cmSeriesList .cm-seriesitem")]
   chips[0].click(); await sleep(150);
   ok(win.EA_CM.current === "policy-rates" && chips[0].getAttribute("aria-pressed") === "true", "example policy-rates selected");
   const svgH = $("#cmSvgBox").innerHTML;
-  ok(seriesNames(doc).length === 3 && /ECB Policy Rate/.test(svgH) && /BoE Policy rate/.test(svgH) && /Fed Policy rate/.test(svgH), "Policy Rates loads with Ciaran's three labels");
+  ok(seriesNames(doc).length === 3 && /ECB Policy Rate/.test(svgH) && /BoE Policy rate/.test(svgH) && /Fed Policy rate/.test(svgH), "Policy Rates loads with its three labels");
   ok($("#cmChartTitle").value === "ECB, Fed, BoE Policy Rates", "title as styled");
   ok($("#cmSvgBox").style.display !== "none" && /ECB, Fed, BoE Policy Rates/.test($("#cmSvgBox").innerHTML) && /ECB Policy Rate/.test($("#cmSvgBox").innerHTML), "chart rendered with title and legend");
   ok(!/July 20/.test($("#cmSvgBox").innerHTML), "no stray snapshot date under the axis");

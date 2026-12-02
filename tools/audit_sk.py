@@ -1,5 +1,5 @@
 """Pre-launch audit of data-sk.json. Nothing about Slovakia is shown to users
-until this passes on a file written by the real pipeline, and Ciaran's
+until this passes on a file written by the real pipeline, and a
 spot-check against the Statistical Office of the Slovak Republic's, Narodna banka Slovenska's and Eurostat's releases matches.
 
     python3 tools/audit_sk.py                 # data-sk.json, with cross-checks
