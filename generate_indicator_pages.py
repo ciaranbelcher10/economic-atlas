@@ -1860,6 +1860,10 @@ def render_indicator(country, info, entry, rank_info, all_rankings_meta, n_indic
             real_anchor = rr[1].get("usd_anchor")   # v1.9.138: constant anchor-year prices for US$
         if not gdp_in_usd(country, info["data"]):
             fx = info["data"].get("fx_to_usd")
+            # v2.0.25: the freshness stamp is not used on the page and changed on every run, rewriting all 61
+            # GDP pages (and dating them as changed in the sitemap) when nothing a reader sees had moved.
+            if fx:
+                fx = {k: v for k, v in fx.items() if k != "confirmed_at"}
         btns = []
         # v1.9.139: Convert to USD$ first, then Adjust for inflation, then Per capita (same order on every surface)
         if fx:
@@ -2187,7 +2191,7 @@ def render_ranking(ranking, rows, unranked, all_rankings_meta, catalogue_by_coun
     </div>
     {unranked_html}
   </section>
-  <p class="rk-unranked">Figures come from national statistics offices, central banks, Eurostat, the OECD, the IMF and the World Bank, the same sources cited on each country's page, and refresh every hour. For the same year across every country, use Compare.</p>
+  <p class="rk-unranked">Figures come from national statistics offices, central banks, Eurostat, the OECD, the IMF and the World Bank, the same sources cited on each country's page, and refresh several times a day. For the same year across every country, use Compare.</p>
   <section class="ind-section" aria-labelledby="moreRk">
     <h2 id="moreRk">More rankings</h2>
     <p class="ind-section-sub">Every comparable indicator we carry, ranked across countries.</p>

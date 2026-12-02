@@ -336,8 +336,9 @@ def run_checks(tmp, r, repo):
     bump("pages scanned for copy", len(ind_files) + len(emb_files) + len(rank_plus) + (1 if meth else 0))
 
 
-DEPRECATED_STUBS = {"gdp-by-country.html", "inflation-by-country.html", "unemployment-by-country.html"}   # legacy redirects, rewritten by generate_indicator_pages.py every run; keep them
-HOURLY_CLAIM = re.compile(r"checked hourly|checks hourly|hourly against|updated hourly|from source every hour", re.I)
+DEPRECATED_STUBS = {"gdp-by-country.html", "inflation-by-country.html", "unemployment-by-country.html",
+                    "roadmap.html"}   # legacy redirects: the first three rewritten by generate_indicator_pages.py every run; roadmap.html (v2.0.25) is a static redirect to / for an old URL Google still requests; keep them
+HOURLY_CLAIM = re.compile(r"checked hourly|checks hourly|hourly against|updated hourly|from source every hour|refresh every hour|every hour", re.I)   # v2.0.25: six runs a day
 
 
 def check_root_pages(repo):
