@@ -557,6 +557,8 @@ def step_index_catalog(s):
     desc = catalog_text.dataset_description(s["name"], keys)
     block = (',\n  {\n   "@type": "Dataset",\n   "name": ' + json.dumps(s["name"] + " economic data") + ',\n'
              '   "description": ' + json.dumps(desc) + ',\n'
+             '   "creator": {"@type": "Organization", "name": "The Economic Atlas", "url": "https://theeconomicatlas.com/"},\n'
+             '   "license": "https://theeconomicatlas.com/terms",\n'
              f'   "url": "{url}",\n   "spatialCoverage": {{\n    "@type": "Place",\n    "name": {json.dumps(s["name"])}\n   }},\n'
              '   "isAccessibleForFree": true,\n   "distribution": {\n    "@type": "DataDownload",\n'
              f'    "encodingFormat": "application/json",\n    "contentUrl": "https://theeconomicatlas.com/feeds/{s["slug"]}.json"\n   }}\n  }}')

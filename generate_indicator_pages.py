@@ -1473,6 +1473,18 @@ def quarter_window_label(period, freq, raw):
     return f"{fmt_period_label(f'{sy}-Q{sq}')} to {fmt_period_label(period)}"
 
 
+def dataset_description(country, label, description, pts):
+    """v2.0.24: Google requires a Dataset description of 50 to 5,000 characters. Short metric
+    descriptions (e.g. the trade ones, about 30 characters) get the country, the indicator and the
+    span of the history around them; long ones are cut at a sentence end."""
+    d = (description or "").strip()
+    if len(d) < 50:
+        d = f"{country} {label}. {d} Full published history from {fmt_period_label(pts[0][0])}.".replace(". .", ".").replace("  ", " ")
+    if len(d) > 5000:
+        d = d[:4990].rsplit(". ", 1)[0] + "."
+    return d
+
+
 def build_country_catalogue(country, data, sources):
     """Every indicator page this country gets, in registry order."""
     series = data.get("series", {})
@@ -1926,7 +1938,7 @@ def render_indicator(country, info, entry, rank_info, all_rankings_meta, n_indic
         meta_desc = meta_desc[:297] + "..."
     jsonld = json.dumps({
         "@context": "https://schema.org", "@type": "Dataset",
-        "name": f"{country} {title}", "description": description or f"{country} {title}", "url": canonical,
+        "name": f"{country} {title}", "description": dataset_description(country, meta_label, description, pts), "url": canonical,
         "temporalCoverage": f"{iso_period(pts[0][0])}/{iso_period(latest_p, end=True)}",
         "spatialCoverage": place(country),
         "creator": creator_for(source_text), "publisher": CREATOR, "license": LICENSE,
