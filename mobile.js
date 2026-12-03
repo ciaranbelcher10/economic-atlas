@@ -243,8 +243,23 @@
     fx_usd: "Exchange rate"
   };
 
+  // v2.0.26: each item leads with the day the figure reached the site (dd/mm, UK time), e.g. "02/12 - France Unemployment 8.3% Oct 2026".
+  var TICKER_SEEN_FMT = null;
+  function tickerSeen(iso){
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return "";
+    try {
+      if(!TICKER_SEEN_FMT) TICKER_SEEN_FMT = new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/London", day:"2-digit", month:"2-digit"});
+      return TICKER_SEEN_FMT.format(d);
+    } catch(e) {
+      return ("0" + d.getUTCDate()).slice(-2) + "/" + ("0" + (d.getUTCMonth() + 1)).slice(-2);
+    }
+  }
   function tickerFactHtml(f){
-    return '<a class="ht-item" href="'+f.slug+'">'+f.flag+' <b>'+f.country+'</b> '+f.metricShort
+    var seen = tickerSeen(f.firstSeen);
+    return '<a class="ht-item" href="'+f.slug+'">'+f.flag+' '
+      + (seen ? '<span class="ht-seen">'+seen+' -</span> ' : '')
+      + '<b>'+f.country+'</b> '+f.metricShort
       + ' <b class="ht-value">'+f.valueStr+'</b> <span class="ht-date">'+f.dateStr+'</span></a>';
   }
 
