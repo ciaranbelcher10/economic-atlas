@@ -104,7 +104,7 @@ def add_entry(text, varname, key, value_js):
 
 
 # ------------------------------------------------------------------ steps
-def step_generator(s):
+def step_generator(s, nav=True):
     rel = "generate_indicator_pages.py"
     t = rd(rel)
     new = t
@@ -114,8 +114,9 @@ def step_generator(s):
         m = re.search(r"COUNTRIES\s*=\s*\{\n", new)
         line = f'    "{s["name"]}":{" " * max(1, 14 - len(s["name"]))}("{s["code"]}", "{s["slug"]}", "{s["iso2"]}", "{s["region"]}"),\n'
         new = new[:m.end()] + line + new[m.end():]
-    new = nav_insert(new, s, prefix="../")
-    wr(rel, t, new, "COUNTRIES + nav template")
+    if nav:   # v2.0.27: a preview economy is in COUNTRIES (so it is generated) but not in the indicator pages' nav
+        new = nav_insert(new, s, prefix="../")
+    wr(rel, t, new, "COUNTRIES + nav template" if nav else "COUNTRIES (preview: no nav)")
 
 
 def nav_insert(text, s, prefix=""):
@@ -397,12 +398,15 @@ def step_fx(s):
     wr(rel, t, new, "H10 or ANNUAL / NAME / SYMBOL / SCALE / COUNTRY_FX")
 
 
-def step_glyph(s):
+def step_glyph(s, pages=True):
     g, cur = s["glyph"], s["currency"]
     if not g:
         return
     esc = g.encode("unicode_escape").decode().replace("\\u", "\\u")
-    for rel in [Path(p).name for p in sorted(glob.glob(str(ROOT / "*.html")))] + ["indicator-kit.js"]:
+    # v2.0.27: pages=False (preview) leaves every public page and indicator-kit.js untouched; the generator's own tables below
+    # still get the symbol, so the preview economy's indicator pages format its currency.
+    page_files = [Path(p).name for p in sorted(glob.glob(str(ROOT / "*.html")))] + ["indicator-kit.js"] if pages else []
+    for rel in page_files:
         t = rd(rel)
         if "ISO_GLYPH = {" not in t:
             continue
@@ -695,6 +699,31 @@ def main():
     if not (ROOT / s["datafile"]).exists():
         die(f"{s['datafile']} does not exist yet: run the fetch script first")
     sources_for(s)
+    sys.path.insert(0, str(ROOT))
+    import preview
+    global NEWLY_ADDED
+    if "--preview" in sys.argv:
+        # v2.0.27 preview mode: wire only what the pipeline needs. Nothing a visitor can see changes:
+        # no nav, map, app, picker, count, catalogue, About/methodology or alert entry (see preview.py).
+        step_generator(s, nav=False)
+        step_fx(s)
+        step_glyph(s, pages=False)
+        step_freshness(s)
+        step_generator_text(s)
+        step_oecd_group(s)
+        step_verify_lists(s)
+        step_sampledata_iso(s)
+        if not CHECK_ONLY:
+            preview.save(preview.load() + [s["name"]])
+        CHANGES.append("preview_countries.json")
+        print(("WOULD CHANGE" if CHECK_ONLY else "CHANGED") + f" {len(CHANGES)} pipeline surface(s) for {s['name']} (PREVIEW: not public)")
+        for c in CHANGES:
+            print("  " + c)
+        print(workflow_yaml(s))
+        print("Next: python3 tools/build_country_page.py", args[0], "--preview   then  python3 tools/preview_leak_gate.py")
+        return
+    if s["name"] in preview.load():
+        NEWLY_ADDED = True   # releasing a preview economy: it is new to the public surfaces (counts etc.)
     step_generator(s)
     step_nav(s)
     step_minimaps(s)

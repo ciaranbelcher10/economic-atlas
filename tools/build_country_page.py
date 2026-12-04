@@ -163,7 +163,15 @@ def main():
     # ---------- nav, map, heading ----------
     sub(' <a href="china" class="active">China</a>\n', ' <a href="china">China</a>\n')
     if f' <a href="{SLUG}">{N}</a>\n' not in s:
-        die(f"{N} is not in the template's nav: run tools/add_country.py first")
+        # v2.0.27: an economy in preview is in no public nav; its own page lists it in its own nav only
+        sys.path.insert(0, str(ROOT))
+        import preview
+        if "--preview" in sys.argv or N in preview.load():
+            sys.path.insert(0, str(ROOT / "tools"))
+            import add_country
+            s = add_country.nav_insert(s, dict(name=N, slug=SLUG, region=spec["region"]))
+        if f' <a href="{SLUG}">{N}</a>\n' not in s:
+            die(f"{N} is not in the template's nav: run tools/add_country.py first")
     sub(f' <a href="{SLUG}">{N}</a>\n', f' <a href="{SLUG}" class="active">{N}</a>\n')
     sub('var CURRENT=new Set(["156"]);', f'var CURRENT=new Set(["{NUM}"]);')
     sub("<h1>China</h1>", f"<h1>{N}</h1>")
@@ -431,6 +439,11 @@ def main():
             bad.append(f"  line {n}: {line.strip()[:110]}")
     if bad and SLUG != T_SLUG:
         die("template text still names China:\n" + "\n".join(bad[:30]))
+    # v2.0.27 preview mode: a page built for an economy in preview carries noindex and the preview bar
+    sys.path.insert(0, str(ROOT))
+    import preview
+    if "--preview" in sys.argv or N in preview.load():
+        s = preview.mark(s)
     out.write_text(s, encoding="utf-8")
     print(f"wrote {out.name}: {len(served)} served series, "
           f"{sum(1 for l in body if 'chartPanel(' in l)} charts, {sum(1 for l in body if 'statTile(' in l)} tiles")

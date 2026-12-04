@@ -170,7 +170,11 @@ def run_checks(tmp, r, repo):
     # the manifest lists metric slugs per country ("gdp", "real-gdp"), so it can only be compared by count
     check(sum(len(v) for v in man["indicators"].values()) == n_ind,
           "manifest indicator count differs from the pages written")
+    # v2.0.27: a preview economy's pages are generated but not published; tools/preview_leak_gate.py checks them.
+    # Everything below compares the public pages with the public surfaces (sitemap, data-status, feeds, llms.txt, methodology).
+    ind_files = [f for f in ind_files if "PREVIEW:NOINDEX" not in read(f)[:6000]]
     page_slugs = {os.path.basename(f)[:-5] for f in ind_files}
+    emb_files = [f for f in emb_files if os.path.basename(f)[:-5] in page_slugs]   # and their embeds
     check({x["slug"] for x in man["rankings"]} == {os.path.basename(f)[:-5] for f in rank_files},
           "manifest rankings differ from the files written")
 
@@ -283,6 +287,10 @@ def run_checks(tmp, r, repo):
     check(len(locs) == len(set(locs)), "sitemap has duplicate entries")
     locset = set(locs)
     for slug in page_slugs:
+        # v2.0.27: a preview economy's indicator pages are noindex and deliberately out of the sitemap
+        if "PREVIEW:NOINDEX" in read(os.path.join(tmp, "indicators", slug + ".html"))[:6000]:
+            check(f"{SITE}/indicators/{slug}" not in locset, f"sitemap lists preview page indicators/{slug}")
+            continue
         check(f"{SITE}/indicators/{slug}" in locset, f"sitemap lacks indicators/{slug}")
     for f in rank_files:
         slug = os.path.basename(f)[:-5]
@@ -614,7 +622,7 @@ def check_key_figures(tmp):
             continue
         h = read(os.path.join(tmp, fname))
         n = h.count(start)
-        if n == 0:
+        if n == 0 or "PREVIEW:NOINDEX" in h[:6000]:   # v2.0.27: no feed or llms.txt line for a preview economy
             continue
         pages += 1
         stem = fname[:-5]

@@ -82,8 +82,10 @@ for (const k of Object.keys(THIRD_CURRENCY)) ok(thirdSeen.has(k), `THIRD_CURRENC
 
 // ---------------------------------------------------------------- COPY
 const countryPages = fs.readdirSync(ROOT).filter(f => /\.html$/.test(f) && /fetch\("data-[a-z]{2}\.json"/.test(read(f))).sort();
-const N = countryPages.length;
-ok(N === dataFiles.length, `${N} country pages but ${dataFiles.length} data files`);
+// v2.0.27: a page in preview (tools/preview_leak_gate.py) exists but is not public, so the "N economies" claims count without it
+const previewPages = countryPages.filter(f => read(f).slice(0, 6000).includes("PREVIEW:NOINDEX"));
+const N = countryPages.length - previewPages.length;
+ok(countryPages.length === dataFiles.length, `${countryPages.length} country pages but ${dataFiles.length} data files`);
 for (const f of fs.readdirSync(ROOT).filter(f => /\.html$/.test(f) && !/^(404|markets)\.html$/.test(f))) {
   const s = read(f)
     .replace(/<script(?![^>]*application\/ld\+json)[\s\S]*?<\/script>/gi, " ")
@@ -198,6 +200,6 @@ function render(p, transform) {
     }
     dom.window.close();
   }
-  console.log(`${dataFiles.length} data files, ${N} country pages, ${checks} checks, ${failures} failures`);
+  console.log(`${dataFiles.length} data files, ${N} country pages${previewPages.length ? ` (+${previewPages.length} in preview)` : ""}, ${checks} checks, ${failures} failures`);
   process.exit(failures ? 1 : 0);
 })().catch(e => { console.error("invariants_gate: crashed: " + ((e && e.stack) || e)); process.exit(2); });

@@ -77,6 +77,9 @@ PPP_ELIGIBLE = {"gdp_level", "gdp_real", "gdp_per_capita"}   # must match ppp.js
 PC_ELIGIBLE = {"gdp_level", "gdp_real", "exports", "imports", "trade_balance", "net_debt", "debt_interest", "deficit"}
 
 # country display name -> (data-file code, page slug, alpha-2, region)
+import preview as _preview   # v2.0.27 preview mode
+PREVIEW = _preview.PREVIEW
+
 COUNTRIES = {
     "Pakistan":      ("pk", "pakistan", "PK", "Asia"),
     "Iceland":       ("is", "iceland", "IS", "Europe"),
@@ -2842,8 +2845,9 @@ def build_all(sources_all):
 
     # rankings first, so indicator pages can say where each country sits
     rank_info, rankings_meta, ranking_pages = {}, [], []
+    public = {c: v for c, v in catalogue_by_country.items() if c not in PREVIEW}   # v2.0.27: preview economies are not ranked
     for rk in RANKINGS:
-        rows, unranked = rank_rows(rk, catalogue_by_country)
+        rows, unranked = rank_rows(rk, public)
         if len(rows) < 3:
             print(f"  ranking {rk['slug']}: only {len(rows)} rows, skipped")
             continue
@@ -3157,11 +3161,14 @@ def main():
     catalogue_by_country, rank_info, rankings_meta, ranking_pages = build_all(sources_all)
 
     urls, generated = [], 0
+    public_catalogue = {c: v for c, v in catalogue_by_country.items() if c not in PREVIEW}   # v2.0.27
     for country, info in catalogue_by_country.items():
         iso2, cslug = COUNTRIES[country][0], COUNTRIES[country][1]
         n = len(info["catalogue"])
         for entry in info["catalogue"]:
             page_slug, html_out = render_indicator(country, info, entry, rank_info, rankings_meta, n)
+            if country in PREVIEW:
+                html_out = _preview.mark(html_out)   # v2.0.27: noindex + preview bar, left out of the sitemap below
             write_page(os.path.join("indicators", f"{page_slug}.html"), html_out)
             lp = entry["pts"][-1]
             embed = EMBED_TEMPLATE.format(
@@ -3175,19 +3182,20 @@ def main():
                                     rolling3m=is_rolling3m(country, entry["key"])), ensure_ascii=False))   # v1.9.131
             with open(os.path.join(ROOT, "embed", f"{page_slug}.html"), "w", encoding="utf-8") as f:
                 f.write(embed)
-            urls.append(f"{SITE_URL}/indicators/{page_slug}")
+            if country not in PREVIEW:
+                urls.append(f"{SITE_URL}/indicators/{page_slug}")
             # Embeds are chart widgets for other sites: noindex and out of
             # the sitemap, so search engines rank the indicator page instead.
             generated += 1
 
     for rk, rows, unranked in ranking_pages:
         write_page(os.path.join("rankings", f"{rk['slug']}.html"),
-                   render_ranking(rk, rows, unranked, rankings_meta, catalogue_by_country))
+                   render_ranking(rk, rows, unranked, rankings_meta, public_catalogue))
         urls.append(f"{SITE_URL}/rankings/{rk['slug']}")
 
     write_page(os.path.join("rankings", "index.html"), render_rankings_index(ranking_pages, rankings_meta))
-    write_page("methodology-by-economy.html", render_methodology_page(catalogue_by_country))
-    write_page("data-status.html", render_data_status_page(catalogue_by_country))
+    write_page("methodology-by-economy.html", render_methodology_page(public_catalogue))
+    write_page("data-status.html", render_data_status_page(public_catalogue))
     urls.append(f"{SITE_URL}/rankings")
 
     for old, new in LEGACY_RANKING_REDIRECTS.items():
@@ -3205,8 +3213,9 @@ def main():
 
     today_iso = date.today().isoformat()
     kf_done = write_country_key_figures(catalogue_by_country, today_iso)
-    write_feeds(catalogue_by_country, kf_done)
-    write_page("llms.txt", render_llms_txt(kf_done, catalogue_by_country, rankings_meta))
+    kf_public = [d for d in kf_done if d[0] not in PREVIEW]   # v2.0.27: no feed or llms.txt line for a preview economy
+    write_feeds(public_catalogue, kf_public)
+    write_page("llms.txt", render_llms_txt(kf_public, public_catalogue, rankings_meta))
     rewrite_sitemap(urls, today_iso)
     print(f"Generated {generated} indicator pages, {generated} embeds and {len(ranking_pages)} rankings.")
 

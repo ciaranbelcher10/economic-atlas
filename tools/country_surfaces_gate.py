@@ -61,7 +61,8 @@ def page(rel):
 
 
 def main():
-    countries = {n: dict(code=v[0], slug=v[1], iso2=v[2], region=v[3]) for n, v in g.COUNTRIES.items()}
+    # v2.0.27: an economy in preview is deliberately absent from every public surface; tools/preview_leak_gate.py checks it
+    countries = {n: dict(code=v[0], slug=v[1], iso2=v[2], region=v[3]) for n, v in g.COUNTRIES.items() if n not in g.PREVIEW}
     n_countries = len(countries)
     compare, dash, cm, markets = (page(f) for f in ("compare.html", "dashboard.html", "chartmaker.html", "markets.html"))
     iso_of = obj(compare, "ISO_OF")
@@ -197,7 +198,7 @@ def main():
     check(m and int(m.group(1)) == n_countries, f"index.html says {m.group(1) if m else '?'} economies, COUNTRIES has {n_countries}")
     for m in re.finditer(r"across (\d\d) countries", compare):
         check(int(m.group(1)) == n_countries, f"compare.html says {m.group(1)} countries, COUNTRIES has {n_countries}")
-    check(len(cdf.DATA_FILES) == n_countries, f"check_data_freshness.DATA_FILES has {len(cdf.DATA_FILES)}, COUNTRIES has {n_countries}")
+    check(len(cdf.DATA_FILES) == len(g.COUNTRIES), f"check_data_freshness.DATA_FILES has {len(cdf.DATA_FILES)}, COUNTRIES has {len(g.COUNTRIES)} (incl. preview)")
 
     print(f"country surfaces gate: {n_countries} countries, {CHECKS} checks, {len(FAILS)} gaps")
     for f in FAILS:
