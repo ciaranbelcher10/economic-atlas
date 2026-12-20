@@ -27,7 +27,7 @@ const {JSDOM, VirtualConsole} = require("jsdom");
 let checks = 0, failures = 0;
 const ok = (c, m) => { checks++; if (!c) { failures++; console.log("  FAIL  " + m); } };
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const ISO = {ar:32,au:36,at:40,be:56,br:76,bg:100,ca:124,cl:152,cn:156,co:170,hr:191,cy:196,cz:203,dk:208,eg:818,ee:233,fi:246,fr:250,de:276,gr:300,hk:344,hu:348,is:352,in:356,id:360,ie:372,il:376,it:380,jp:392,lv:428,lt:440,lu:442,my:458,mt:470,mx:484,ma:504,nl:528,nz:554,ng:566,no:578,pk:586,pe:604,ph:608,pl:616,pt:620,ro:642,sa:682,sg:702,sk:703,si:705,za:710,kr:410,es:724,se:752,ch:756,tw:158,th:764,tr:792,uk:826,us:840,vn:704};
+const ISO = {ar:32,au:36,at:40,be:56,br:76,bg:100,ca:124,cl:152,cn:156,co:170,hr:191,cy:196,cz:203,dk:208,eg:818,ee:233,fi:246,fr:250,de:276,gr:300,hk:344,hu:348,is:352,in:356,id:360,ie:372,il:376,it:380,jp:392,lv:428,lt:440,lu:442,my:458,mt:470,mx:484,ma:504,nl:528,nz:554,ng:566,no:578,pk:586,pe:604,ph:608,pl:616,pt:620,ro:642,sa:682,sg:702,sk:703,si:705,za:710,kr:410,es:724,se:752,ch:756,tw:158,th:764,tr:792,uk:826,us:840,vn:704,ru:643,cr:188};
 const UK_MODULES = {mpcLatest: "The MPC vote record", ageGrid: "The age breakdown",
   reasonLegend: "The breakdown of reasons for inactivity", cofogSecnote: "The spending breakdown"};
 

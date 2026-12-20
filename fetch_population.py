@@ -181,12 +181,20 @@ def build(payload, prev_doc, today=None, coverage=None):
     }
 
 
+def new_economy(section):
+    """v2.0.28: True when an economy the World Bank covers has no entry yet in
+    this section of the file (a country just added), so the daily skip does
+    not hold it back until the next refresh."""
+    have = set((section or {}).get("countries", {})) | set((section or {}).get("missing", []))
+    return any(name not in have for name in wb_codes().values())
+
+
 def fetch_ppp():
     """v2.0.16: World Bank PPP factors and GDP at PPP into data-ppp.json (ppp_data.py).
     Independent of population: a failure here keeps the previous file and never blocks population."""
     import ppp_data as P
     prev = P.load_doc(OUT)
-    if prev.get("updated") and not os.environ.get("FORCE_POPULATION"):
+    if prev.get("updated") and not os.environ.get("FORCE_POPULATION") and not new_economy(prev):
         try:
             age = dt.datetime.now(dt.timezone.utc) - dt.datetime.strptime(prev["updated"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
             if age < dt.timedelta(hours=REFRESH_HOURS):
@@ -228,7 +236,7 @@ def main():
             prev = json.load(open(OUT, encoding="utf-8"))
         except ValueError:
             prev = {}
-    if prev.get("updated") and not os.environ.get("FORCE_POPULATION"):
+    if prev.get("updated") and not os.environ.get("FORCE_POPULATION") and not new_economy(prev):
         try:
             age = dt.datetime.now(dt.timezone.utc) - dt.datetime.strptime(prev["updated"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
             if age < dt.timedelta(hours=REFRESH_HOURS):

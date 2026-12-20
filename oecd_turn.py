@@ -84,6 +84,7 @@ GROUPS = {
     "fetch_ma.py": "C", "fetch_cn.py": "C",
     "fetch_my.py": "C",   # makes no OECD calls (Malaysia is not covered); mapped so the roster test holds
     "fetch_nz.py": "C",   # OECD-heavy (CPI, QNA, LFS, IRLT, BCI): C had four heavy countries, now five each
+    "fetch_cr.py": "D",   # added by add_country.py: smallest group (9)
 }
 
 # v1.9.57: six groups, not three. Group B had grown to 21 scripts, and in the 1 Nov 2026 19:10 run

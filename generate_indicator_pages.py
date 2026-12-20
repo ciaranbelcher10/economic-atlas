@@ -81,6 +81,8 @@ import preview as _preview   # v2.0.27 preview mode
 PREVIEW = _preview.PREVIEW
 
 COUNTRIES = {
+    "Costa Rica":    ("cr", "costa-rica", "CR", "North America"),
+    "Russia":        ("ru", "russia", "RU", "Europe"),
     "Pakistan":      ("pk", "pakistan", "PK", "Asia"),
     "Iceland":       ("is", "iceland", "IS", "Europe"),
     "Hong Kong":     ("hk", "hong-kong", "HK", "Asia"),
@@ -479,7 +481,7 @@ def scale_of(u):
 
 # ISO-coded units with a display glyph; must match indicator-kit.js ISO_GLYPH.
 ISO_GLYPH = {"AUD": "A$", "BRL": "R$", "CAD": "C$", "MXN": "MX$", "ZAR": "R", "CNY": "CN\u00a5", "THB": "\u0e3f", "TRY": "\u20ba", "IDR": "Rp", "SGD": "S$",
-             "ARS": "AR$", "CLP": "CLP$", "COP": "COL$", "MYR": "RM", "NZD": "NZ$", "PHP": "\u20b1", "TWD": "NT$", "VND": "\u20ab", "NGN": "\u20a6", "EGP": "E\u00a3", "PEN": "S/", "HKD": "HK$", "PKR": "Rs"}
+             "ARS": "AR$", "CLP": "CLP$", "COP": "COL$", "MYR": "RM", "NZD": "NZ$", "PHP": "\u20b1", "TWD": "NT$", "VND": "\u20ab", "NGN": "\u20a6", "EGP": "E\u00a3", "PEN": "S/", "HKD": "HK$", "PKR": "Rs", "RUB": "\u20bd", "CRC": "\u20a1"}
 
 def symbol_of(u, key, country, dollarised=False):
     c = _clean_unit(u)
@@ -2654,7 +2656,7 @@ def rewrite_sitemap(urls, today):
 FX_EURO_MEMBERS = {"Austria", "France", "Germany", "Ireland", "Italy", "Netherlands", "Spain", "Belgium", "Portugal", "Finland", "Greece", "Slovakia", "Croatia", "Bulgaria", "Lithuania", "Estonia", "Latvia", "Slovenia", "Luxembourg", "Cyprus", "Malta"}
 FX_SYMBOL = {"GBP": "\u00a3", "EUR": "\u20ac", "JPY": "\u00a5", "CAD": "C$", "AUD": "A$",
              "BRL": "R$", "MXN": "MX$", "INR": "\u20b9", "KRW": "\u20a9", "CNY": "CN\u00a5",
-             "THB": "\u0e3f", "TRY": "\u20ba", "IDR": "Rp", "SGD": "S$", "ARS": "AR$", "CLP": "CLP$", "COP": "COL$", "MYR": "RM", "NZD": "NZ$", "PHP": "\u20b1", "TWD": "NT$", "VND": "\u20ab", "NGN": "\u20a6", "EGP": "E\u00a3", "PEN": "S/", "HKD": "HK$", "PKR": "Rs"}
+             "THB": "\u0e3f", "TRY": "\u20ba", "IDR": "Rp", "SGD": "S$", "ARS": "AR$", "CLP": "CLP$", "COP": "COL$", "MYR": "RM", "NZD": "NZ$", "PHP": "\u20b1", "TWD": "NT$", "VND": "\u20ab", "NGN": "\u20a6", "EGP": "E\u00a3", "PEN": "S/", "HKD": "HK$", "PKR": "Rs", "RUB": "\u20bd", "CRC": "\u20a1"}
 
 def fx_symbol(code):
     return FX_SYMBOL.get(code, code + "\u00a0")
