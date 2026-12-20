@@ -356,6 +356,93 @@ jobs:
         run: |
           echo ">>> RUNNING fetch_cr_trade_partners.py" >> pipeline_log.txt
           python fetch_cr_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_ua_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_ua_trade_partners.py" >> pipeline_log.txt
+          python fetch_ua_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_bd_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_bd_trade_partners.py" >> pipeline_log.txt
+          python fetch_bd_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_ke_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_ke_trade_partners.py" >> pipeline_log.txt
+          python fetch_ke_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_ae_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_ae_trade_partners.py" >> pipeline_log.txt
+          python fetch_ae_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_kz_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_kz_trade_partners.py" >> pipeline_log.txt
+          python fetch_kz_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_dz_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_dz_trade_partners.py" >> pipeline_log.txt
+          python fetch_dz_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_qa_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_qa_trade_partners.py" >> pipeline_log.txt
+          python fetch_qa_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_kw_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_kw_trade_partners.py" >> pipeline_log.txt
+          python fetch_kw_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_et_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_et_trade_partners.py" >> pipeline_log.txt
+          python fetch_et_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_do_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_do_trade_partners.py" >> pipeline_log.txt
+          python fetch_do_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_gh_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_gh_trade_partners.py" >> pipeline_log.txt
+          python fetch_gh_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_gt_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_gt_trade_partners.py" >> pipeline_log.txt
+          python fetch_gt_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_uz_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_uz_trade_partners.py" >> pipeline_log.txt
+          python fetch_uz_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_om_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_om_trade_partners.py" >> pipeline_log.txt
+          python fetch_om_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_ao_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_ao_trade_partners.py" >> pipeline_log.txt
+          python fetch_ao_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_lk_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_lk_trade_partners.py" >> pipeline_log.txt
+          python fetch_lk_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Publish preview partner files (private bucket, never committed)
+        continue-on-error: true
+        run: |
+          echo ">>> PUBLISHING preview partner files" >> pipeline_log.txt
+          python tools/preview_publish.py partners 2>&1 | tee -a pipeline_log.txt
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       - name: Commit updated trade partner data
         run: |
           git config user.name "data-bot"
@@ -406,8 +493,6 @@ jobs:
           git add data-hk-trade-partners.json 2>/dev/null || true
           git add data-is-trade-partners.json 2>/dev/null || true
           git add data-pk-trade-partners.json 2>/dev/null || true
-          git add data-ru-trade-partners.json 2>/dev/null || true
-          git add data-cr-trade-partners.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "Refresh trade partner data"
           # v1.9.102: main can move while this job runs (another bot or a release push).
           # Rebase onto it and retry instead of failing; only bot-owned files are in this commit.
