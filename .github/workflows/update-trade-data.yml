@@ -346,6 +346,16 @@ jobs:
           python fetch_pk_trade_partners.py 2>&1 | tee -a pipeline_log.txt
         env:
           COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
+      - name: Run fetch_ru_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_ru_trade_partners.py" >> pipeline_log.txt
+          python fetch_ru_trade_partners.py 2>&1 | tee -a pipeline_log.txt
+      - name: Run fetch_cr_trade_partners.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_cr_trade_partners.py" >> pipeline_log.txt
+          python fetch_cr_trade_partners.py 2>&1 | tee -a pipeline_log.txt
       - name: Commit updated trade partner data
         run: |
           git config user.name "data-bot"
@@ -396,6 +406,8 @@ jobs:
           git add data-hk-trade-partners.json 2>/dev/null || true
           git add data-is-trade-partners.json 2>/dev/null || true
           git add data-pk-trade-partners.json 2>/dev/null || true
+          git add data-ru-trade-partners.json 2>/dev/null || true
+          git add data-cr-trade-partners.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "Refresh trade partner data"
           # v1.9.102: main can move while this job runs (another bot or a release push).
           # Rebase onto it and retry instead of failing; only bot-owned files are in this commit.
