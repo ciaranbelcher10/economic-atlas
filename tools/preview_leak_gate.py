@@ -84,7 +84,9 @@ def main() -> int:
                 m = word.search(text)
                 ctx = " ".join(text[max(0, m.start() - 50):m.end() + 40].split())
                 fails.append(f"{rel}: visible text names preview economy {n}: ...{ctx}...")
-            if rel in ("sitemap.xml", "llms.txt", "robots.txt") and (slug in s or n in s):
+            # v2.0.29: whole words/path parts only; a plain substring test read "oman" in "romania"
+            if rel in ("sitemap.xml", "llms.txt", "robots.txt") and (
+                    re.search(r"(?<![A-Za-z0-9-])" + re.escape(slug) + r"(?![A-Za-z0-9])", s) or re.search(r"\b" + re.escape(n) + r"\b", s)):
                 fails.append(f"{rel}: mentions preview economy {n}")
 
     for n, code, slug, _ in targets:

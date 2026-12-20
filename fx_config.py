@@ -31,12 +31,12 @@ H10 = {
 # Currencies with no free official daily or monthly series: World Bank
 # PA.NUS.FCRF annual average, read from the country's own data file
 # (fx_to_usd, local currency per US$).
-ANNUAL = {"ARS", "CLP", "COP", "IDR", "ILS", "MAD", "PLN", "TRY", "CZK", "HUF", "RON", "SAR", "PHP", "VND", "NGN", "EGP", "PEN", "ISK", "PKR", "RUB", "CRC"}
+ANNUAL = {"ARS", "CLP", "COP", "IDR", "ILS", "MAD", "PLN", "TRY", "CZK", "HUF", "RON", "SAR", "PHP", "VND", "NGN", "EGP", "PEN", "ISK", "PKR", "RUB", "CRC", "UAH", "BDT", "KES", "AED", "KZT", "DZD", "QAR", "KWD", "ETB", "DOP", "GHS", "GTQ", "UZS", "OMR", "AOA", "LKR"}
 
 SYMBOL = {"USD": "$", "EUR": "\u20ac", "GBP": "\u00a3", "JPY": "\u00a5", "CAD": "C$", "AUD": "A$",
           "MXN": "MX$", "BRL": "R$", "SGD": "S$", "INR": "\u20b9", "KRW": "\u20a9", "IDR": "Rp",
           "ILS": "\u20aa", "ZAR": "R", "CNY": "CN\u00a5",
-          "THB": "\u0e3f", "TRY": "\u20ba", "ARS": "AR$", "CLP": "CLP$", "COP": "COL$", "MYR": "RM", "NZD": "NZ$", "PHP": "\u20b1", "TWD": "NT$", "VND": "\u20ab", "NGN": "\u20a6", "EGP": "E\u00a3", "PEN": "S/", "HKD": "HK$", "PKR": "Rs", "RUB": "\u20bd", "CRC": "\u20a1"}
+          "THB": "\u0e3f", "TRY": "\u20ba", "ARS": "AR$", "CLP": "CLP$", "COP": "COL$", "MYR": "RM", "NZD": "NZ$", "PHP": "\u20b1", "TWD": "NT$", "VND": "\u20ab", "NGN": "\u20a6", "EGP": "E\u00a3", "PEN": "S/", "HKD": "HK$", "PKR": "Rs", "RUB": "\u20bd", "CRC": "\u20a1", "UAH": "\u20b4", "BDT": "\u09f3", "KES": "KSh", "AED": "AED", "KZT": "\u20b8", "DZD": "DA", "QAR": "QR", "KWD": "KD", "ETB": "Br", "DOP": "RD$", "GHS": "GH\u20b5", "GTQ": "Q", "UZS": "so\u02bbm", "OMR": "RO", "AOA": "Kz", "LKR": "Rs"}
 NAME = {"USD": "US dollar", "EUR": "euro", "GBP": "pound", "JPY": "yen", "CAD": "Canadian dollar",
         "AUD": "Australian dollar", "MXN": "Mexican peso", "BRL": "Brazilian real", "SGD": "Singapore dollar",
         "INR": "Indian rupee", "KRW": "South Korean won", "IDR": "Indonesian rupiah", "ILS": "Israeli shekel",
@@ -60,12 +60,28 @@ NAME = {"USD": "US dollar", "EUR": "euro", "GBP": "pound", "JPY": "yen", "CAD": 
         "ISK": "Icelandic krona",
         "PKR": "Pakistani rupee",
         "RUB": "Russian rouble",
-        "CRC": "Costa Rican col\u00f3n"}
+        "CRC": "Costa Rican col\u00f3n",
+        "UAH": "Ukrainian hryvnia",
+        "BDT": "Bangladeshi taka",
+        "KES": "Kenyan shilling",
+        "AED": "UAE dirham",
+        "KZT": "Kazakh tenge",
+        "DZD": "Algerian dinar",
+        "QAR": "Qatari riyal",
+        "KWD": "Kuwaiti dinar",
+        "ETB": "Ethiopian birr",
+        "DOP": "Dominican peso",
+        "GHS": "Ghanaian cedi",
+        "GTQ": "Guatemalan quetzal",
+        "UZS": "Uzbek som",
+        "OMR": "Omani rial",
+        "AOA": "Angolan kwanza",
+        "LKR": "Sri Lankan rupee"}
 QUOTE_NAME = {"USD": "US dollars", "EUR": "euros", "GBP": "pounds"}
 
 # Units of home currency per quoted figure, where one unit is worth very little.
 SCALE = {"JPY": 100, "INR": 100, "HUF": 100, "THB": 100, "TRY": 100, "KRW": 1000, "ARS": 1000,
-         "CLP": 1000, "COP": 1000, "IDR": 10000, "PHP": 100, "TWD": 100, "VND": 10000, "NGN": 1000, "EGP": 100, "ISK": 100, "PKR": 100, "RUB": 100, "CRC": 1000}
+         "CLP": 1000, "COP": 1000, "IDR": 10000, "PHP": 100, "TWD": 100, "VND": 10000, "NGN": 1000, "EGP": 100, "ISK": 100, "PKR": 100, "RUB": 100, "CRC": 1000, "UAH": 100, "BDT": 100, "KES": 100, "KZT": 1000, "DZD": 100, "ETB": 100, "DOP": 100, "UZS": 10000, "AOA": 1000, "LKR": 100}
 
 # Where a currency was redenominated or replaced after hyperinflation, the
 # World Bank still reports the whole history in today's units, so the early
@@ -119,6 +135,19 @@ SERIES_START = {
     # one new) and the early 1990s rates span orders of magnitude.
     "RUB": ("1996", "the rouble from 1996",
             "earlier years were redenominated in 1998 and span orders of magnitude"),
+    # v2.0.29 (20 Dec 2026): each start matches the page's fx_to_usd floor.
+    "UAH": ("1996", "the hryvnia, introduced in 1996",
+            "earlier years are in karbovanets, restated in today's hryvnias"),
+    "KZT": ("1994", "the tenge, introduced in November 1993",
+            "earlier years are restated from roubles"),
+    "KWD": ("1992", "1992",
+            "there are no figures for 1990 and 1991, during and after the Iraqi invasion"),
+    "GHS": ("2000", "2000",
+            "earlier years span orders of magnitude after the 1980s and 1990s inflation"),
+    "UZS": ("2018", "the unified exchange rate of September 2017",
+            "earlier official rates were not market rates"),
+    "AOA": ("2000", "the kwanza of December 1999",
+            "earlier years are restated from older kwanzas and span orders of magnitude"),
 }
 
 EURO_MEMBERS = {"Austria", "France", "Germany", "Ireland", "Italy", "Netherlands", "Spain", "Belgium", "Portugal", "Finland", "Greece", "Slovakia", "Croatia", "Bulgaria", "Lithuania", "Estonia", "Latvia", "Slovenia", "Luxembourg", "Cyprus", "Malta"}
@@ -173,6 +202,22 @@ COUNTRY_FX = {
     "Pakistan": ("PKR", "pk", ["USD"]),
     "Russia": ("RUB", "ru", ["USD"]),
     "Costa Rica": ("CRC", "cr", ["USD"]),
+    "Ukraine": ("UAH", "ua", ["USD"]),
+    "Bangladesh": ("BDT", "bd", ["USD"]),
+    "Kenya": ("KES", "ke", ["USD"]),
+    "United Arab Emirates": ("AED", "ae", ["USD"]),
+    "Kazakhstan": ("KZT", "kz", ["USD"]),
+    "Algeria": ("DZD", "dz", ["USD"]),
+    "Qatar": ("QAR", "qa", ["USD"]),
+    "Kuwait": ("KWD", "kw", ["USD"]),
+    "Ethiopia": ("ETB", "et", ["USD"]),
+    "Dominican Republic": ("DOP", "do", ["USD"]),
+    "Ghana": ("GHS", "gh", ["USD"]),
+    "Guatemala": ("GTQ", "gt", ["USD"]),
+    "Uzbekistan": ("UZS", "uz", ["USD"]),
+    "Oman": ("OMR", "om", ["USD"]),
+    "Angola": ("AOA", "ao", ["USD"]),
+    "Sri Lanka": ("LKR", "lk", ["USD"]),
 }
 
 NBSP = "\u00a0"

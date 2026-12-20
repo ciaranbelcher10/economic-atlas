@@ -81,6 +81,22 @@ import preview as _preview   # v2.0.27 preview mode
 PREVIEW = _preview.PREVIEW
 
 COUNTRIES = {
+    "Sri Lanka":     ("lk", "sri-lanka", "LK", "Asia"),
+    "Angola":        ("ao", "angola", "AO", "Africa"),
+    "Oman":          ("om", "oman", "OM", "Middle East"),
+    "Uzbekistan":    ("uz", "uzbekistan", "UZ", "Asia"),
+    "Guatemala":     ("gt", "guatemala", "GT", "North America"),
+    "Ghana":         ("gh", "ghana", "GH", "Africa"),
+    "Dominican Republic": ("do", "dominican-republic", "DO", "North America"),
+    "Ethiopia":      ("et", "ethiopia", "ET", "Africa"),
+    "Kuwait":        ("kw", "kuwait", "KW", "Middle East"),
+    "Qatar":         ("qa", "qatar", "QA", "Middle East"),
+    "Algeria":       ("dz", "algeria", "DZ", "Africa"),
+    "Kazakhstan":    ("kz", "kazakhstan", "KZ", "Asia"),
+    "United Arab Emirates": ("ae", "uae", "AE", "Middle East"),
+    "Kenya":         ("ke", "kenya", "KE", "Africa"),
+    "Bangladesh":    ("bd", "bangladesh", "BD", "Asia"),
+    "Ukraine":       ("ua", "ukraine", "UA", "Europe"),
     "Costa Rica":    ("cr", "costa-rica", "CR", "North America"),
     "Russia":        ("ru", "russia", "RU", "Europe"),
     "Pakistan":      ("pk", "pakistan", "PK", "Asia"),
@@ -481,7 +497,7 @@ def scale_of(u):
 
 # ISO-coded units with a display glyph; must match indicator-kit.js ISO_GLYPH.
 ISO_GLYPH = {"AUD": "A$", "BRL": "R$", "CAD": "C$", "MXN": "MX$", "ZAR": "R", "CNY": "CN\u00a5", "THB": "\u0e3f", "TRY": "\u20ba", "IDR": "Rp", "SGD": "S$",
-             "ARS": "AR$", "CLP": "CLP$", "COP": "COL$", "MYR": "RM", "NZD": "NZ$", "PHP": "\u20b1", "TWD": "NT$", "VND": "\u20ab", "NGN": "\u20a6", "EGP": "E\u00a3", "PEN": "S/", "HKD": "HK$", "PKR": "Rs", "RUB": "\u20bd", "CRC": "\u20a1"}
+             "ARS": "AR$", "CLP": "CLP$", "COP": "COL$", "MYR": "RM", "NZD": "NZ$", "PHP": "\u20b1", "TWD": "NT$", "VND": "\u20ab", "NGN": "\u20a6", "EGP": "E\u00a3", "PEN": "S/", "HKD": "HK$", "PKR": "Rs", "RUB": "\u20bd", "CRC": "\u20a1", "UAH": "\u20b4", "BDT": "\u09f3", "KES": "KSh", "AED": "AED", "KZT": "\u20b8", "DZD": "DA", "QAR": "QR", "KWD": "KD", "ETB": "Br", "DOP": "RD$", "GHS": "GH\u20b5", "GTQ": "Q", "UZS": "so\u02bbm", "OMR": "RO", "AOA": "Kz", "LKR": "Rs"}
 
 def symbol_of(u, key, country, dollarised=False):
     c = _clean_unit(u)
@@ -1741,7 +1757,7 @@ def rank_rows(ranking, catalogue_by_country):
 # range, the long-run average for rates and indices, and the country's place
 # in the matching ranking. Every number comes from the points on the page.
 # ---------------------------------------------------------------------------
-THE_COUNTRIES = {"UK", "US", "Netherlands", "Eurozone"}
+THE_COUNTRIES = {"UK", "US", "Netherlands", "Eurozone", "United Arab Emirates", "Dominican Republic"}
 PER_YEAR = {"months": 12, "quarters": 4, "years": 1}
 
 def in_country(country):
@@ -2656,7 +2672,7 @@ def rewrite_sitemap(urls, today):
 FX_EURO_MEMBERS = {"Austria", "France", "Germany", "Ireland", "Italy", "Netherlands", "Spain", "Belgium", "Portugal", "Finland", "Greece", "Slovakia", "Croatia", "Bulgaria", "Lithuania", "Estonia", "Latvia", "Slovenia", "Luxembourg", "Cyprus", "Malta"}
 FX_SYMBOL = {"GBP": "\u00a3", "EUR": "\u20ac", "JPY": "\u00a5", "CAD": "C$", "AUD": "A$",
              "BRL": "R$", "MXN": "MX$", "INR": "\u20b9", "KRW": "\u20a9", "CNY": "CN\u00a5",
-             "THB": "\u0e3f", "TRY": "\u20ba", "IDR": "Rp", "SGD": "S$", "ARS": "AR$", "CLP": "CLP$", "COP": "COL$", "MYR": "RM", "NZD": "NZ$", "PHP": "\u20b1", "TWD": "NT$", "VND": "\u20ab", "NGN": "\u20a6", "EGP": "E\u00a3", "PEN": "S/", "HKD": "HK$", "PKR": "Rs", "RUB": "\u20bd", "CRC": "\u20a1"}
+             "THB": "\u0e3f", "TRY": "\u20ba", "IDR": "Rp", "SGD": "S$", "ARS": "AR$", "CLP": "CLP$", "COP": "COL$", "MYR": "RM", "NZD": "NZ$", "PHP": "\u20b1", "TWD": "NT$", "VND": "\u20ab", "NGN": "\u20a6", "EGP": "E\u00a3", "PEN": "S/", "HKD": "HK$", "PKR": "Rs", "RUB": "\u20bd", "CRC": "\u20a1", "UAH": "\u20b4", "BDT": "\u09f3", "KES": "KSh", "AED": "AED", "KZT": "\u20b8", "DZD": "DA", "QAR": "QR", "KWD": "KD", "ETB": "Br", "DOP": "RD$", "GHS": "GH\u20b5", "GTQ": "Q", "UZS": "so\u02bbm", "OMR": "RO", "AOA": "Kz", "LKR": "Rs"}
 
 def fx_symbol(code):
     return FX_SYMBOL.get(code, code + "\u00a0")
@@ -2894,7 +2910,7 @@ KF_CSS = ("<style>.kf-wrap{margin-top:28px;margin-bottom:8px}.kf{padding:0}.kf>s
           "@media (prefers-reduced-motion:reduce){.kf>summary::after{transition:none}}</style>")
 
 
-KF_THE = {"United Kingdom", "United States", "Netherlands", "Philippines", "Eurozone", "Czech Republic", "United Arab Emirates"}
+KF_THE = {"United Kingdom", "United States", "Netherlands", "Philippines", "Eurozone", "Czech Republic", "United Arab Emirates", "Dominican Republic"}
 
 
 def kf_name(name):
