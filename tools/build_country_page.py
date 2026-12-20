@@ -430,6 +430,25 @@ def main():
     if cur and cur != "EUR" and 'fx_cny_usd:"exchange-rate"' in s:
         s = s.replace('fx_cny_usd:"exchange-rate"', f'fx_{cur.lower()}_usd:"exchange-rate"')
 
+    # ---------- IMF partner wording (v2.0.29) ----------
+    # Partner maps fetched from the IMF's IMTS (spec "partners": "imf"; the Russia and
+    # Costa Rica pages were patched by hand on 13 Dec, now done here) credit the IMF, not
+    # UN Comtrade. "partner_note" adds a sentence (Russia: partner-reported data since 2022).
+    if spec.get("partners") == "imf":
+        code_l = spec["code"]
+        subs = [
+            ("// (UN Comtrade, update-trade-data.yml) the partner block says",
+             f"// (IMF IMTS, fetch_{code_l}_trade_partners.py, update-trade-data.yml) the partner block says"),
+            (f'" partners UN Comtrade reports {N} goods trade "', f'" partners the IMF records {N} goods trade "'),
+            ('(US$bn, UN Comtrade)";', '(US$bn, IMF)";'),
+        ]
+        if spec.get("partner_note"):
+            subs.append(('" (US dollars). The radial view shows the top "', f'" (US dollars). {spec["partner_note"]} The radial view shows the top "'))
+        for a, b in subs:
+            if s.count(a) != 1:
+                die(f"IMF partner wording: expected one match for {a[:60]!r}, found {s.count(a)}")
+            s = s.replace(a, b)
+
     # ---------- leftover template names ----------
     bad = []
     for n, line in enumerate(s.split("\n"), 1):

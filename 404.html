@@ -10,6 +10,54 @@
     }
   }catch(e){}
 })();</script>
+<script>
+/* v2.0.29 preview pages: admins only. A page for an economy that is not yet
+   released is not on the site, so its address returns this 404 page (HTTP 404).
+   If someone is signed in, ask the private "preview" bucket for it: storage RLS
+   lets only admins (profiles.is_admin) read it. For an admin the page replaces
+   this one; for everyone else this 404 page stays. Nothing here names any economy. */
+(function(){
+  var URL_ = "https://skluvrxnuibkordzgtmu.supabase.co", KEY = "sb_publishable_p6_GqrC8qcNC6KwPE46hkw_qdWQTuyT";
+  var raw = null; try{ raw = localStorage.getItem("sb-skluvrxnuibkordzgtmu-auth-token"); }catch(e){}
+  var slug = location.pathname.replace(/^\/+|\/+$/g, "").replace(/\.html$/, "");
+  if(!raw || !/^[a-z][a-z-]{1,40}$/.test(slug)) return;
+  var root = document.documentElement, shown = false;
+  root.style.visibility = "hidden";
+  function show404(){ if(!shown){ shown = true; root.style.visibility = ""; } }
+  setTimeout(show404, 6000);
+  var s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0";
+  s.onerror = show404;
+  s.onload = function(){
+    var sb = supabase.createClient(URL_, KEY);
+    sb.auth.getSession().then(function(res){
+      var t = res && res.data && res.data.session && res.data.session.access_token;
+      if(!t) return show404();
+      var H = {Authorization: "Bearer " + t, apikey: KEY};
+      var STORE = URL_ + "/storage/v1/object/authenticated/preview/";
+      return fetch(STORE + slug + ".html", {headers: H, cache: "no-store"}).then(function(r){
+        if(!r.ok) return show404();
+        return r.text().then(function(html){
+          if(shown) return;
+          // the page's own data files are in the bucket too, not on the site
+          var nativeFetch = window.fetch.bind(window);
+          window.fetch = function(u, o){
+            var str = typeof u === "string" ? u : (u && u.url) || "";
+            var m = str.match(/(?:^|\/)(data-[a-z]{2}(?:-trade-partners)?\.json)(?:\?.*)?$/);
+            if(!m) return nativeFetch(u, o);
+            return nativeFetch(u, o).then(function(r2){
+              return r2.ok ? r2 : nativeFetch(STORE + m[1], {headers: H, cache: "no-store"});
+            });
+          };
+          shown = true;
+          document.open(); document.write(html); document.close();
+        });
+      });
+    }).catch(show404);
+  };
+  document.head.appendChild(s);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="description" content="This page doesn't exist. Find live GDP, inflation, unemployment and more from The Economic Atlas.">

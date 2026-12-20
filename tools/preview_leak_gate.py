@@ -7,7 +7,9 @@ For every economy in preview_countries.json, checks every public file:
   - no app or page code references its data file, its page or its indicator pages
     (FILES maps, nav, mini-map routes, pickers, Markets, calendar);
   - sitemap.xml, llms.txt, robots.txt and feeds/ never mention it, and it has no feed;
-  - its own pages (country page, indicator pages) carry noindex and the preview bar.
+  - (v2.0.29) none of its files is on the site at all: no country page, data file,
+    partner file, indicator page, embed or OG card. They live in the private Supabase
+    bucket "preview", readable by admins only, so its address returns the 404 page.
 Its own pages and embeds, preview_countries.json, its data files and the tools/ and
 docs/ folders are not public surfaces and are skipped. Run after the generator:
     python3 tools/preview_leak_gate.py     -> exit 1 on any leak
@@ -84,7 +86,7 @@ def main() -> int:
                 m = word.search(text)
                 ctx = " ".join(text[max(0, m.start() - 50):m.end() + 40].split())
                 fails.append(f"{rel}: visible text names preview economy {n}: ...{ctx}...")
-            # v2.0.29: whole words/path parts only; a plain substring test read "oman" in "romania"
+            # v2.1: whole words/path parts only; a plain substring test read "oman" in "romania"
             if rel in ("sitemap.xml", "llms.txt", "robots.txt") and (
                     re.search(r"(?<![A-Za-z0-9-])" + re.escape(slug) + r"(?![A-Za-z0-9])", s) or re.search(r"\b" + re.escape(n) + r"\b", s)):
                 fails.append(f"{rel}: mentions preview economy {n}")
@@ -93,18 +95,14 @@ def main() -> int:
         checks += 3
         if os.path.exists(os.path.join(ROOT, "feeds", f"{slug}.json")):
             fails.append(f"feeds/{slug}.json exists for preview economy {n}")
-        page = os.path.join(ROOT, f"{slug}.html")
-        if not os.path.exists(page):
-            fails.append(f"{slug}.html missing for preview economy {n}")
-        else:
-            head = open(page, encoding="utf-8").read()
-            if "PREVIEW:NOINDEX" not in head[:6000] or preview.BAR_START not in head:
-                fails.append(f"{slug}.html lacks noindex or the preview bar")
-        for p in glob.glob(os.path.join(ROOT, "indicators", f"{slug}-*.html")):
+        # v2.0.29: nothing of a preview economy may be on the site at all. Its page and data
+        # live in the private "preview" bucket (tools/preview_publish.py), so /<slug> is a 404.
+        for rel in [f"{slug}.html", f"data-{code}.json", f"data-{code}-trade-partners.json"] + \
+                [os.path.relpath(p, ROOT) for d in ("indicators", "embed", "og")
+                 for p in glob.glob(os.path.join(ROOT, d, f"{slug}-*"))]:
             checks += 1
-            t = open(p, encoding="utf-8").read()
-            if "PREVIEW:NOINDEX" not in t[:6000] or preview.BAR_START not in t:
-                fails.append(f"{os.path.relpath(p, ROOT)} lacks noindex or the preview bar")
+            if os.path.exists(os.path.join(ROOT, rel)):
+                fails.append(f"{rel} is on the site, but {n} is in preview (it belongs in the private bucket only)")
 
     for f in fails[:30]:
         print("LEAK", f)

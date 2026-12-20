@@ -33,7 +33,13 @@ const UK_MODULES = {mpcLatest: "The MPC vote record", ageGrid: "The age breakdow
 
 const pages = fs.readdirSync(ROOT).filter(f => /\.html$/.test(f) && /fetch\("data-[a-z]{2}\.json"/.test(read(f)));
 // v2.0.20: one page per ISO entry plus the Eurozone (no map shape); add_country.py adds the ISO entry
-const EXPECTED = Object.keys(ISO).length + 1;
+// v2.0.29: economies in preview have no page on the site (private bucket), so they are not counted
+const PREVIEW_CODES = (() => { try {
+  const names = JSON.parse(read("preview_countries.json")).countries || [];
+  const src = read("generate_indicator_pages.py");
+  return names.map(n => { const m = src.match(new RegExp('"' + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '":\\s*\\("([a-z]{2})"')); return m && m[1]; }).filter(Boolean);
+} catch (e) { return []; } })();
+const EXPECTED = Object.keys(ISO).length + 1 - PREVIEW_CODES.length;
 ok(pages.length === EXPECTED, `expected ${EXPECTED} country pages, found ${pages.length}`);
 
 for (const p of pages) {

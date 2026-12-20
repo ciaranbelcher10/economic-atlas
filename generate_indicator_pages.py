@@ -2837,6 +2837,11 @@ def add_derived(country, data, sources):
 def build_all(sources_all):
     catalogue_by_country = {}
     for country, (iso2, cslug, alpha2, region) in COUNTRIES.items():
+        # v2.0.29: a preview economy has no public output at all (no indicator page,
+        # embed, OG card, manifest entry or key figures); its page and data live in
+        # the private "preview" bucket (tools/preview_publish.py).
+        if country in PREVIEW:
+            continue
         path = os.path.join(ROOT, data_file_for(iso2))
         if not os.path.exists(path):
             print(f"  {country}: missing data file, skipped")

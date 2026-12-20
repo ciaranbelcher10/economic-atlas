@@ -199,7 +199,14 @@ def run(base_dir="."):
     missing_files = []
     disappeared = []
     truncated = []
+    try:   # v2.0.29: preview economies are private; their status never goes into the public issue
+        import preview
+        hidden = set(preview.load())
+    except Exception:
+        hidden = set()
     for country, filename in DATA_FILES.items():
+        if country in hidden:
+            continue
         path = os.path.join(base_dir, filename)
         if not os.path.exists(path):
             missing_files.append({"country": country, "file": filename})
