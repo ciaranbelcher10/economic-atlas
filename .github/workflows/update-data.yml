@@ -1,8 +1,8 @@
 name: Refresh data
 on:
   schedule:
-    # Hourly, every day 
-        - cron: "38 * * * *" 
+    # Hourly, every day
+    - cron: "38 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -457,6 +457,13 @@ jobs:
           python fetch_pk.py 2>&1 | tee -a pipeline_log.txt
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Restore preview data (private bucket)
+        continue-on-error: true
+        run: |
+          echo ">>> RESTORING preview data" >> pipeline_log.txt
+          python tools/preview_publish.py restore 2>&1 | tee -a pipeline_log.txt
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       - name: Run fetch_ru.py
         continue-on-error: true
         run: |
@@ -469,6 +476,118 @@ jobs:
         run: |
           echo ">>> RUNNING fetch_cr.py" >> pipeline_log.txt
           python fetch_cr.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_ua.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_ua.py" >> pipeline_log.txt
+          python fetch_ua.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_bd.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_bd.py" >> pipeline_log.txt
+          python fetch_bd.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_ke.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_ke.py" >> pipeline_log.txt
+          python fetch_ke.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_ae.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_ae.py" >> pipeline_log.txt
+          python fetch_ae.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_kz.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_kz.py" >> pipeline_log.txt
+          python fetch_kz.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_dz.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_dz.py" >> pipeline_log.txt
+          python fetch_dz.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_qa.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_qa.py" >> pipeline_log.txt
+          python fetch_qa.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_kw.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_kw.py" >> pipeline_log.txt
+          python fetch_kw.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_et.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_et.py" >> pipeline_log.txt
+          python fetch_et.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_do.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_do.py" >> pipeline_log.txt
+          python fetch_do.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_gh.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_gh.py" >> pipeline_log.txt
+          python fetch_gh.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_gt.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_gt.py" >> pipeline_log.txt
+          python fetch_gt.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_uz.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_uz.py" >> pipeline_log.txt
+          python fetch_uz.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_om.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_om.py" >> pipeline_log.txt
+          python fetch_om.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_ao.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_ao.py" >> pipeline_log.txt
+          python fetch_ao.py 2>&1 | tee -a pipeline_log.txt
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Run fetch_lk.py
+        continue-on-error: true
+        run: |
+          echo ">>> RUNNING fetch_lk.py" >> pipeline_log.txt
+          python fetch_lk.py 2>&1 | tee -a pipeline_log.txt
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       - name: Run fetch_boe_mpc.py
@@ -520,11 +639,18 @@ jobs:
         run: |
           echo ">>> RUNNING stamp_fx.py" >> pipeline_log.txt
           python stamp_fx.py 2>&1 | tee -a pipeline_log.txt
+      - name: Publish preview economies (private bucket, never committed)
+        continue-on-error: true
+        run: |
+          echo ">>> PUBLISHING preview economies" >> pipeline_log.txt
+          python tools/preview_publish.py publish 2>&1 | tee -a pipeline_log.txt
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       - name: Commit updated data
         run: |
           git config user.name "data-bot"
           git config user.email "actions@github.com"
-          git add data-uk.json data-us.json data-ez.json data-jp.json data-in.json data-ca.json data-au.json data-kr.json data-il.json data-mx.json data-br.json data-za.json data-ma.json data-de.json data-fr.json data-it.json data-es.json data-nl.json data-dk.json data-ie.json data-no.json data-cl.json data-co.json data-tr.json data-id.json data-pl.json data-ch.json data-ar.json data-se.json data-sg.json data-at.json data-th.json data-cn.json data-my.json data-nz.json data-be.json data-pt.json data-fi.json data-gr.json data-cz.json data-hu.json data-ro.json data-sa.json data-sk.json data-hr.json data-bg.json data-lt.json data-ee.json data-lv.json data-si.json data-lu.json data-cy.json data-mt.json data-ph.json data-tw.json data-vn.json data-ng.json data-eg.json data-pe.json data-hk.json data-is.json data-pk.json data-ru.json data-cr.json
+          git add data-uk.json data-us.json data-ez.json data-jp.json data-in.json data-ca.json data-au.json data-kr.json data-il.json data-mx.json data-br.json data-za.json data-ma.json data-de.json data-fr.json data-it.json data-es.json data-nl.json data-dk.json data-ie.json data-no.json data-cl.json data-co.json data-tr.json data-id.json data-pl.json data-ch.json data-ar.json data-se.json data-sg.json data-at.json data-th.json data-cn.json data-my.json data-nz.json data-be.json data-pt.json data-fi.json data-gr.json data-cz.json data-hu.json data-ro.json data-sa.json data-sk.json data-hr.json data-bg.json data-lt.json data-ee.json data-lv.json data-si.json data-lu.json data-cy.json data-mt.json data-ph.json data-tw.json data-vn.json data-ng.json data-eg.json data-pe.json data-hk.json data-is.json data-pk.json
           git add data-fx-*.json 2>/dev/null || true
           git add data-bond-*.json 2>/dev/null || true
           git add data-uk-mpc-votes.json 2>/dev/null || true
@@ -553,7 +679,7 @@ jobs:
           rm -f indicators/sitemap-fragment.xml
           git add indicators/ embed/ og/ rankings/ sitemap.xml gdp-by-country.html inflation-by-country.html unemployment-by-country.html methodology-by-economy.html data-status.html
           # v1.9.28: the generated key-figures block inside each country page, the per-country feeds and llms.txt
-          git add feeds/ llms.txt argentina.html australia.html austria.html belgium.html brazil.html bulgaria.html canada.html chile.html china.html colombia.html croatia.html cyprus.html czechia.html denmark.html egypt.html estonia.html eurozone.html finland.html france.html germany.html greece.html hong-kong.html hungary.html iceland.html india.html indonesia.html ireland.html israel.html italy.html japan.html latvia.html lithuania.html luxembourg.html malaysia.html malta.html mexico.html morocco.html netherlands.html newzealand.html nigeria.html norway.html pakistan.html peru.html philippines.html poland.html portugal.html romania.html saudiarabia.html singapore.html slovakia.html slovenia.html southafrica.html southkorea.html spain.html sweden.html switzerland.html taiwan.html thailand.html turkey.html uk.html us.html vietnam.html russia.html costa-rica.html
+          git add feeds/ llms.txt argentina.html australia.html austria.html belgium.html brazil.html bulgaria.html canada.html chile.html china.html colombia.html croatia.html cyprus.html czechia.html denmark.html egypt.html estonia.html eurozone.html finland.html france.html germany.html greece.html hong-kong.html hungary.html iceland.html india.html indonesia.html ireland.html israel.html italy.html japan.html latvia.html lithuania.html luxembourg.html malaysia.html malta.html mexico.html morocco.html netherlands.html newzealand.html nigeria.html norway.html pakistan.html peru.html philippines.html poland.html portugal.html romania.html saudiarabia.html singapore.html slovakia.html slovenia.html southafrica.html southkorea.html spain.html sweden.html switzerland.html taiwan.html thailand.html turkey.html uk.html us.html vietnam.html
           git diff --cached --quiet || git commit -m "Regenerate indicator pages and OG cards"
           # v1.9.102: main can move while this job runs (another bot or a release push).
           # Rebase onto it and retry instead of failing; only bot-owned files are in this commit.
