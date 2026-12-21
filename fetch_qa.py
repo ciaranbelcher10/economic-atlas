@@ -17,7 +17,9 @@ import intl_fetch
 
 CFG = intl_fetch.Config(
     name='Qatar', iso3='QAT', iso2='QA', cur='QAR', cur_word='riyals',
-    out="data-qa.json", cpi='wb', policy=None, qnea=None,
+    out="data-qa.json", cpi='weo',
+    # v2.0.35: WEO has 2025; the World Bank series stops at 2024. Remove allow_shrink next release.
+    allow_shrink={'cpi': 'v2.0.35 switch from World Bank to IMF WEO (World Bank a year behind)'}, policy=None, qnea=None,
     trade=None, trade_start='2000-01', unemployment='wb', gdp='wb', fx_floor='1973', level_floor=None,
 )
 SERIES = intl_fetch.series_for(CFG)

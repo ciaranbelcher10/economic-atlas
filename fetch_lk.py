@@ -20,7 +20,10 @@ import intl_fetch
 
 CFG = intl_fetch.Config(
     name='Sri Lanka', iso3='LKA', iso2='LK', cur='LKR', cur_word='rupees',
-    out="data-lk.json", cpi='weo', policy=None, qnea=('NSA', '2015-Q1'),
+    out="data-lk.json", cpi='weo',
+    # v2.0.35: let the WEO series replace the World Bank one (it starts 1980, so the guard
+    # would otherwise keep the old copy of the broken IMF index). Remove next release.
+    allow_shrink={'cpi': 'v2.0.35 switch from World Bank to IMF WEO (Sri Lanka index break)'}, policy=None, qnea=('NSA', '2015-Q1'),
     trade=None, trade_start='2000-01', unemployment='weo', gdp='wb', fx_floor=None, level_floor=None,
 )
 SERIES = intl_fetch.series_for(CFG)
