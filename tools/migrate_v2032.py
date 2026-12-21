@@ -6,8 +6,7 @@
 
 - "Latest" strip on country pages: no pulsing dot, no green box, no chips; a plain line,
   "New figures: CPI inflation (20 Dec), GDP (20 Dec)", with plain text links.
-- Homepage: the scrolling green ticker becomes a "Latest releases" table under the map
-  (mobile.js); "JUMP TO" pills become a plain "Popular:" line of text links.
+- Homepage: (v2.0.33: the scrolling Latest bar was kept, at Ciaran's request); "JUMP TO" pills become a plain "Popular:" line of text links.
 - Sign Up: a solid blue button, no animated ring or glow (also the log-in button).
 - Cookie banner: "Cookies. We use cookies to understand how the site is used.",
   no emoji, same two buttons.
@@ -192,11 +191,7 @@ def main():
     # ---- mobile.js: ticker -> Latest releases table; partner line
     t = rd("mobile.js")
     u = t
-    if "latestReleases" not in u:
-        a, b = u.find(TICKER_OLD_START), u.find(TICKER_OLD_END)
-        if a < 0 or b < 0:
-            sys.exit("migrate_v2032: mobile.js ticker block not found")
-        u = u[:a] + TICKER_NEW + u[b + len(TICKER_OLD_END):]
+    # v2.0.33: the homepage ticker was reinstated at Ciaran's request; no longer migrated.
     u = sub_once(u, "banner.innerHTML = '<b>Biggest partner:</b> ' + name.textContent.trim() + ' ' + value.textContent.trim();",
                  "banner.innerHTML = '<b>Biggest partner:</b> ' + name.textContent.trim() + ', ' + value.textContent.trim();", "mobile.js", "partner line")
     wr("mobile.js", t, u, "mobile.js")
