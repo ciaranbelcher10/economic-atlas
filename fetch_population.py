@@ -33,6 +33,15 @@ SOURCE = "World Bank, Population, total (SP.POP.TOTL), annual mid-year estimates
 MIN_ECONOMIES = 55          # 61 expected; allow a few to be temporarily absent
 MAX_LAG_YEARS = 3           # newest year anywhere must be at most this many years old
 MAX_JUMP = 0.12             # year-on-year change above 12% is treated as a break
+# v2.0.31: real, documented changes above MAX_JUMP, allowed for these economies only
+# (World Bank SP.POP.TOTL, checked 20 Dec 2026). Without this the four had no population,
+# so no per capita figures.
+JUMP_ALLOW = {
+    "United Arab Emirates": (0.21, "migrant-driven growth, about 20% a year around 1970 and 12% in 2006-08"),
+    "Qatar": (0.19, "migrant-driven growth, 19% in 2008; -8.6% in 2025 as the World Cup workforce left"),
+    "Kuwait": (0.25, "the 1990-91 Iraqi invasion (-24%, -20%) and the 1992 return (+21%)"),
+    "Oman": (0.16, "migrant-driven growth, 15% in 2012"),
+}
 REFRESH_HOURS = 20          # population changes once a year: refresh at most daily
 NOT_COVERED = {"Taiwan": "The World Bank does not publish population for Taiwan."}
 # Site code -> World Bank code, where they differ from the upper-cased site code.
@@ -115,7 +124,7 @@ def parse(payload, code_to_name):
 def drop_breaks(name, pts):
     """Refuse an economy whose series has an implausible jump (keeps the data honest)."""
     for (y0, a), (y1, b) in zip(pts, pts[1:]):
-        if int(y1) - int(y0) == 1 and abs(b / a - 1) > MAX_JUMP:
+        if int(y1) - int(y0) == 1 and abs(b / a - 1) > JUMP_ALLOW.get(name, (MAX_JUMP,))[0]:
             print(f"  [refused] {name}: {y0}->{y1} changes {100 * (b / a - 1):+.1f}%")
             return None
     return pts

@@ -44,7 +44,7 @@ CPI_INDEX = {
     # The IMF's CPI for Sri Lanka is the national NCPI (Department of Census
     # and Statistics); the WEO and World Bank use the Colombo CCPI. NCPI
     # January 2023, as published: 53.2%.
-    "lk": ("2023-01", 53.2, "IMF CPI is the national NCPI; WEO and WB use the Colombo CCPI"),
+    # (v2.0.31: Sri Lanka now uses the WEO's annual CPI, so no entry is needed)
 }
 fails = 0
 

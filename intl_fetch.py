@@ -66,12 +66,13 @@ class Config:
     cur: str                       # "UAH"
     cur_word: str                  # "hryvnias" (labels: "converted to hryvnias")
     out: str                       # "data-ua.json"
-    cpi: str = "imf"               # "imf" monthly or "wb" annual
+    cpi: str = "imf"               # "imf" monthly, "wb" annual or "weo" annual (v2.0.31, Sri Lanka)
     policy: tuple | None = None    # ("bis"|"mfs", start "YYYY-MM", "label", max_pct)
     qnea: tuple | None = None      # ("SA"|"NSA", start "YYYY-Qn") or None -> World Bank annual
     trade: tuple | None = None     # (exports valuation, imports valuation), e.g. ("FOB", "CIF")
     trade_start: str = "2000-01"   # first month, after any gap in the IMF's series
     unemployment: str = "weo"      # "weo" or "wb"
+    cpi_mom_start: str = "2000-01"  # v2.0.31: first month of cpi_mom (Ghana: 2013, see fetch_gh.py)
     gdp: str = "wb"                # annual GDP level/real/growth: "wb" or "weo" (where WB's series breaks)
     fx_floor: str | None = None    # first year of fx_to_usd (and so of "Dollarise")
     level_floor: str | None = None # first year of the annual level series; defaults to fx_floor
@@ -212,8 +213,50 @@ def cpi_imf(cfg: Config) -> dict:
         pts = [[p, round(v, 1)] for p, v in monthly(rows, {"COICOP_1999": "_T", "TYPE_OF_TRANSFORMATION": tr})]
         lo, hi = (-30, 400) if key == "cpi" else (-30, 100)
         check_band(pts, lo, hi, f"IMF CPI {key}")
+        if key == "cpi_mom":
+            pts = [p for p in pts if p[0] >= cfg.cpi_mom_start]
         out[key] = require_current(pts, MONTHLY_MAX_AGE, f"IMF CPI {key}")
+    cpi_cross_check(cfg, out["cpi"])
     return out
+
+
+CROSS_YEARS = 8        # v2.0.31: last full years checked
+CROSS_TOL = 2.5        # points
+# Economies whose WEO inflation is on fiscal years, so the calendar-year average is
+# compared with the World Bank's instead.
+WEO_FISCAL = {"BGD", "ETH"}
+
+
+def cpi_cross_check(cfg: Config, monthly_yoy: list) -> None:
+    """v2.0.31: the year's average of the IMF's monthly y/y rates must agree, within
+    CROSS_TOL points, with the IMF WEO's annual inflation (the World Bank's for the
+    fiscal-year economies in WEO_FISCAL), for each of the last CROSS_YEARS full years.
+    Catches a break in the IMF's index, which the series cannot show on its own: Sri
+    Lanka's reads -10.4% for January 2025 where the official NCPI was -4.0%. The World
+    Bank's annual figure is not used as the reference elsewhere because it is derived
+    from the same IMF series and carries the same break."""
+    by = {}
+    for p, v in monthly_yoy:
+        by.setdefault(p[:4], []).append(v)
+    mine = {y: sum(v) / 12 for y, v in by.items() if len(v) == 12}
+    years = sorted(mine)[-CROSS_YEARS:]
+    if cfg.iso3 in WEO_FISCAL:
+        ref, name = dict(worldbank(cfg, "FP.CPI.TOTL.ZG")), "World Bank"
+    else:
+        ref, name = dict(imf_weo.fetch(cfg.iso3, "PCPIPCH") or []), "IMF WEO"
+    checked = [y for y in years if y in ref]
+    if not checked:
+        raise ValueError(f"IMF CPI: no {name} annual inflation to check it against")
+    for y in checked:
+        if abs(mine[y] - ref[y]) > CROSS_TOL:
+            raise ValueError(f"IMF CPI {y} average {mine[y]:.1f}% disagrees with the {name}'s {ref[y]:.1f}% "
+                             f"by more than {CROSS_TOL} points: a break in the index?")
+    print(f"  ok  CPI cross-check: {len(checked)} years within {CROSS_TOL} points of the {name}")
+
+
+def cpi_weo(cfg: Config) -> list:
+    pts = [[p, round(v, 1)] for p, v in weo(cfg, "PCPIPCH") if not cfg.lfloor or p >= cfg.lfloor]
+    return check_band(pts, -30, 400, "IMF WEO inflation")
 
 
 def cpi_wb(cfg: Config) -> list:
@@ -320,6 +363,9 @@ def series_for(cfg: Config) -> list:
         s.append(("cpi", lambda: cpi_imf(cfg), {
             "cpi": "CPI, all items, change on same month a year earlier (IMF CPI)",
             "cpi_mom": "CPI, all items, change on previous month, not seasonally adjusted (IMF CPI)"}, "%", "months"))
+    elif cfg.cpi == "weo":
+        s.append(("cpi", lambda: cpi_weo(cfg),
+                  "Consumer price inflation, annual average, change on previous year, actual years (IMF World Economic Outlook, PCPIPCH)", "%", "years"))
     else:
         s.append(("cpi", lambda: cpi_wb(cfg),
                   "Consumer price inflation, annual average, change on previous year (World Bank FP.CPI.TOTL.ZG)", "%", "years"))

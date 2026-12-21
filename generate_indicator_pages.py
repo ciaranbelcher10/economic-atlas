@@ -812,30 +812,66 @@ HEADER_HTML_BASE = """<script>(function(){
  <a href="../poland">Poland</a>
  <a href="../portugal">Portugal</a>
  <a href="../romania">Romania</a>
+ <a href="../russia">Russia</a>
  <a href="../slovakia">Slovakia</a>
  <a href="../slovenia">Slovenia</a>
  <a href="../spain">Spain</a>
  <a href="../switzerland">Switzerland</a>
  <a href="../turkey">Turkey</a>
  <a href="../uk">UK</a>
+ <a href="../ukraine">Ukraine</a>
  </div>
  <div class="dcol">
  <p class="dhead">Asia</p>
+ <a href="../bangladesh">Bangladesh</a>
  <a href="../china">China</a>
  <a href="../hong-kong">Hong Kong</a>
  <a href="../india">India</a>
  <a href="../indonesia">Indonesia</a>
  <a href="../japan">Japan</a>
+ <a href="../kazakhstan">Kazakhstan</a>
  <a href="../malaysia">Malaysia</a>
  <a href="../pakistan">Pakistan</a>
  <a href="../philippines">Philippines</a>
- <a href="../singapore">Singapore</a>
- <a href="../southkorea">South Korea</a>
  </div>
  <div class="dcol dcont">
+ <a href="../singapore">Singapore</a>
+ <a href="../southkorea">South Korea</a>
+ <a href="../sri-lanka">Sri Lanka</a>
  <a href="../taiwan">Taiwan</a>
  <a href="../thailand">Thailand</a>
+ <a href="../uzbekistan">Uzbekistan</a>
  <a href="../vietnam">Vietnam</a>
+ </div>
+ <div class="dcol">
+ <p class="dhead">Africa</p>
+ <a href="../algeria">Algeria</a>
+ <a href="../angola">Angola</a>
+ <a href="../egypt">Egypt</a>
+ <a href="../ethiopia">Ethiopia</a>
+ <a href="../ghana">Ghana</a>
+ <a href="../kenya">Kenya</a>
+ <a href="../morocco">Morocco</a>
+ <a href="../nigeria">Nigeria</a>
+ <a href="../southafrica">South Africa</a>
+ </div>
+ <div class="dcol">
+ <p class="dhead">North America</p>
+ <a href="../canada">Canada</a>
+ <a href="../costa-rica">Costa Rica</a>
+ <a href="../dominican-republic">Dominican Republic</a>
+ <a href="../guatemala">Guatemala</a>
+ <a href="../mexico">Mexico</a>
+ <a href="../us">U.S.</a>
+ </div>
+ <div class="dcol">
+ <p class="dhead">Middle East</p>
+ <a href="../israel">Israel</a>
+ <a href="../kuwait">Kuwait</a>
+ <a href="../oman">Oman</a>
+ <a href="../qatar">Qatar</a>
+ <a href="../saudiarabia">Saudi Arabia</a>
+ <a href="../uae">United Arab Emirates</a>
  </div>
  <div class="dcol">
  <p class="dhead">South America</p>
@@ -844,19 +880,6 @@ HEADER_HTML_BASE = """<script>(function(){
  <a href="../chile">Chile</a>
  <a href="../colombia">Colombia</a>
  <a href="../peru">Peru</a>
- </div>
- <div class="dcol">
- <p class="dhead">Africa</p>
- <a href="../egypt">Egypt</a>
- <a href="../morocco">Morocco</a>
- <a href="../nigeria">Nigeria</a>
- <a href="../southafrica">South Africa</a>
- </div>
- <div class="dcol">
- <p class="dhead">North America</p>
- <a href="../canada">Canada</a>
- <a href="../mexico">Mexico</a>
- <a href="../us">U.S.</a>
  </div>
  <div class="dcol">
  <p class="dhead">Scandinavia</p>
@@ -868,11 +891,6 @@ HEADER_HTML_BASE = """<script>(function(){
  <p class="dhead">Oceania</p>
  <a href="../australia">Australia</a>
  <a href="../newzealand">New Zealand</a>
- </div>
- <div class="dcol">
- <p class="dhead">Middle East</p>
- <a href="../israel">Israel</a>
- <a href="../saudiarabia">Saudi Arabia</a>
  </div>
  </div>
  </div>

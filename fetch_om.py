@@ -8,6 +8,8 @@ which documents every series and guard. Choices from the 20 Dec 2026 probe:
 - Real GDP: World Bank annual; the IMF's quarterly series is missing or not current.
 - Trade: IMF ITG, exports FOB, imports CIF.
 - Unemployment: World Bank ILO modelled estimate.
+v2.0.31: exchange rate and levels from 1970, the rial, introduced in 1970; earlier World Bank years are
+for the currency used before.
 """
 import sys
 
@@ -16,7 +18,7 @@ import intl_fetch
 CFG = intl_fetch.Config(
     name='Oman', iso3='OMN', iso2='OM', cur='OMR', cur_word='rials',
     out="data-om.json", cpi='imf', policy=None, qnea=None,
-    trade=('FOB', 'CIF'), trade_start='2016-03', unemployment='wb', gdp='wb', fx_floor=None, level_floor=None,
+    trade=('FOB', 'CIF'), trade_start='2016-03', unemployment='wb', gdp='wb', fx_floor='1970', level_floor=None,
 )
 SERIES = intl_fetch.series_for(CFG)
 

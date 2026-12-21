@@ -9,6 +9,8 @@ which documents every series and guard. Choices from the 20 Dec 2026 probe:
 - No monthly trade: the IMF's ITG series is missing or not current.
 - Unemployment: World Bank ILO modelled estimate.
 - Exchange rate from 2000 (and levels).
+v2.0.31: CPI m/m from January 2013. Before that the IMF's month-on-month series jumps
+5-9% every January (2009-2012), an annual splicing artefact; the y/y rates are unaffected.
 """
 import sys
 
@@ -17,7 +19,7 @@ import intl_fetch
 CFG = intl_fetch.Config(
     name='Ghana', iso3='GHA', iso2='GH', cur='GHS', cur_word='cedis',
     out="data-gh.json", cpi='imf', policy=None, qnea=None,
-    trade=None, trade_start='2000-01', unemployment='wb', gdp='wb', fx_floor='2000', level_floor=None,
+    trade=None, trade_start='2000-01', unemployment='wb', gdp='wb', fx_floor='2000', level_floor=None, cpi_mom_start='2013-01',
 )
 SERIES = intl_fetch.series_for(CFG)
 

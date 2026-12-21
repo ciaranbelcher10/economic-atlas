@@ -148,6 +148,10 @@ SERIES_START = {
             "earlier official rates were not market rates"),
     "AOA": ("2000", "the kwanza of December 1999",
             "earlier years are restated from older kwanzas and span orders of magnitude"),
+    # v2.0.31
+    "AED": ("1973", "the dirham, introduced in 1973", "earlier World Bank years are for the currency used before"),
+    "QAR": ("1973", "the Qatari riyal, introduced in 1973", "earlier World Bank years are for the currency used before"),
+    "OMR": ("1970", "the rial, introduced in 1970", "earlier World Bank years are for the currency used before"),
 }
 
 EURO_MEMBERS = {"Austria", "France", "Germany", "Ireland", "Italy", "Netherlands", "Spain", "Belgium", "Portugal", "Finland", "Greece", "Slovakia", "Croatia", "Bulgaria", "Lithuania", "Estonia", "Latvia", "Slovenia", "Luxembourg", "Cyprus", "Malta"}

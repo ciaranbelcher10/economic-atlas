@@ -42,7 +42,7 @@
   }
   // ISO-coded units with a display glyph; must match generate_indicator_pages.ISO_GLYPH.
   var ISO_GLYPH = {AUD:"A$", BRL:"R$", CAD:"C$", MXN:"MX$", ZAR:"R", CNY: "CN\u00a5", THB: "\u0e3f", TRY: "\u20ba", IDR: "Rp", SGD: "S$",
-                   ARS: "AR$", CLP: "CLP$", COP: "COL$", MYR:"RM", NZD:"NZ$", PHP:"\u20b1", TWD:"NT$", VND:"\u20ab", NGN:"\u20a6", EGP:"E\u00a3", PEN:"S/", HKD:"HK$", PKR:"Rs"};
+                   ARS: "AR$", CLP: "CLP$", COP: "COL$", MYR:"RM", NZD:"NZ$", PHP:"\u20b1", TWD:"NT$", VND:"\u20ab", NGN:"\u20a6", EGP:"E\u00a3", PEN:"S/", HKD:"HK$", PKR:"Rs", RUB:"\u20bd", CRC:"\u20a1", UAH:"\u20b4", BDT:"\u09f3", KES:"KSh", AED:"AED", KZT:"\u20b8", DZD:"DA", QAR:"QR", KWD:"KD", ETB:"Br", DOP:"RD$", GHS:"GH\u20b5", GTQ:"Q", UZS:"so\u02bbm", OMR:"RO", AOA:"Kz", LKR:"Rs"};
   function symbolOf(u, key, country, dollarised){
     var c = cleanUnit(u);
     if(/^Int\$/.test(c)) return "Int$";   // v2.0.19: international dollars (PPP)

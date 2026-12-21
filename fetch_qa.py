@@ -8,6 +8,8 @@ which documents every series and guard. Choices from the 20 Dec 2026 probe:
 - Real GDP: World Bank annual; the IMF's quarterly series is missing or not current.
 - No monthly trade: the IMF's ITG series is missing or not current.
 - Unemployment: World Bank ILO modelled estimate.
+v2.0.31: exchange rate and levels from 1973, the Qatari riyal, introduced in 1973; earlier World Bank years are
+for the currency used before.
 """
 import sys
 
@@ -16,7 +18,7 @@ import intl_fetch
 CFG = intl_fetch.Config(
     name='Qatar', iso3='QAT', iso2='QA', cur='QAR', cur_word='riyals',
     out="data-qa.json", cpi='wb', policy=None, qnea=None,
-    trade=None, trade_start='2000-01', unemployment='wb', gdp='wb', fx_floor=None, level_floor=None,
+    trade=None, trade_start='2000-01', unemployment='wb', gdp='wb', fx_floor='1973', level_floor=None,
 )
 SERIES = intl_fetch.series_for(CFG)
 

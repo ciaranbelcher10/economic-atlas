@@ -44,7 +44,7 @@ import re
 import subprocess
 from datetime import datetime, timezone
 
-# All 62 country data files the visitor-facing pages read. Deliberately
+# All 80 country data files the visitor-facing pages read. Deliberately
 # excludes trade-partner files and the UK-specific breakdown files
 # (MPC votes, spending COFOG, inactivity reasons, age breakdown) --
 # those have their own structure and update cadence, not the simple

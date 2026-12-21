@@ -908,7 +908,7 @@
       "New Zealand":"NZ","Nigeria":"NG","Norway":"NO","Pakistan":"PK","Peru":"PE","Philippines":"PH","Poland":"PL",
       "Portugal":"PT","Romania":"RO","Saudi Arabia":"SA","Singapore":"SG","Slovakia":"SK","Slovenia":"SI","South Africa":"ZA",
       "South Korea":"KR","Spain":"ES","Sweden":"SE","Switzerland":"CH","Taiwan":"TW","Thailand":"TH","Turkey":"TR",
-      "UAE":"AE","UK":"UK","US":"US","Vietnam":"VN"};
+      "UAE":"AE","UK":"UK","US":"US","Vietnam":"VN","Russia":"RU","Costa Rica":"CR","Ukraine":"UA","Bangladesh":"BD","Kenya":"KE","United Arab Emirates":"AE","Kazakhstan":"KZ","Algeria":"DZ","Qatar":"QA","Kuwait":"KW","Ethiopia":"ET","Dominican Republic":"DO","Ghana":"GH","Guatemala":"GT","Uzbekistan":"UZ","Oman":"OM","Angola":"AO","Sri Lanka":"LK"};
     function cc(name){ return CC[name] || String(name).replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase(); }
 
     function renderAgendaFromGrid(){
@@ -1258,7 +1258,7 @@
       card.appendChild(k);
     }
   }
-  var CMP_SHORT_LEDE = "Rank 62 economies side by side.";
+  var CMP_SHORT_LEDE = "Rank 80 economies side by side.";
   var CMP_SHORT_SAVE = "Sign up free to keep this comparison.";
   function compactCompareTop(on){
     var h1 = document.querySelector("h1");
@@ -1415,8 +1415,8 @@
     {name:"G7", list:["Canada","France","Germany","Italy","Japan","UK","US"]},
     {name:"G20", list:["Argentina","Australia","Brazil","Canada","China","France","Germany","India","Indonesia","Italy","Japan","Mexico","Saudi Arabia","South Africa","South Korea","Turkey","UK","US"]},
     {name:"EU", list:["Austria","Belgium","Bulgaria","Croatia","Cyprus","Czechia","Denmark","Estonia","Finland","France","Germany","Greece","Hungary","Ireland","Italy","Latvia","Lithuania","Luxembourg","Malta","Netherlands","Poland","Portugal","Romania","Slovakia","Slovenia","Spain","Sweden"]},
-    {name:"Asia-Pacific", list:["Australia","China","Hong Kong","India","Indonesia","Japan","Malaysia","New Zealand","Pakistan","Philippines","Singapore","South Korea","Taiwan","Thailand","Vietnam"]},
-    {name:"Americas", list:["Argentina","Brazil","Canada","Chile","Colombia","Mexico","Peru","US"]}
+    {name:"Asia-Pacific", list:["Australia","Bangladesh","China","Hong Kong","India","Indonesia","Japan","Kazakhstan","Malaysia","New Zealand","Pakistan","Philippines","Singapore","South Korea","Sri Lanka","Taiwan","Thailand","Uzbekistan","Vietnam"]},
+    {name:"Americas", list:["Argentina","Brazil","Canada","Chile","Colombia","Costa Rica","Dominican Republic","Guatemala","Mexico","Peru","US"]}
   ];
   var cmpSheetMode = null, cmpSheetPushed = false;
   function closeOtherLayers(){
@@ -1929,7 +1929,7 @@
   function densityTwo(){
     var on = window.matchMedia && window.matchMedia("(max-width:760px)").matches;
     var swaps = [
-      [document.querySelector(".hero-h1") && document.querySelector(".hero-h1").nextElementSibling, "Official data for 62 economies."],
+      [document.querySelector(".hero-h1") && document.querySelector(".hero-h1").nextElementSibling, "Official data for 80 economies."],
       [document.querySelector("#dashMainWrap #saveBar p"), "Sign up free to keep this dashboard."],
       [document.querySelector("footer.dash-foot"), null]
     ];
