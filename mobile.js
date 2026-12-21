@@ -288,20 +288,23 @@
       var combined = deduped.slice(0, TICKER_SHOW_COUNT);
       if(!combined.length) return;
 
-      var itemsHtml = combined.map(tickerFactHtml).join("");
-      var wrap = document.createElement("div");
-      wrap.id = "homeTicker";
-      wrap.setAttribute("aria-label", "Recent updates");
-      wrap.innerHTML =
-        '<span class="ht-prefix"><span class="pulse" aria-hidden="true"></span>Latest:</span>' +
-        '<div class="ht-viewport"><div class="ht-track">' + itemsHtml + itemsHtml + '</div></div>';
-      marker.insertAdjacentElement("afterend", wrap);
-
-      // Pause the auto-scroll on touch so a tap reliably lands on the
-      // item the user meant to hit, rather than one that's mid-slide.
-      var track = wrap.querySelector(".ht-track");
-      wrap.addEventListener("touchstart", function(){ track.style.animationPlayState = "paused"; }, {passive:true});
-      wrap.addEventListener("touchend", function(){ track.style.animationPlayState = "running"; }, {passive:true});
+      // v2.0.32: a plain "Latest releases" table under the map, in place of the scrolling
+      // green ticker with its pulsing dot (tools/migrate_v2032.py).
+      var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); };
+      var rows = combined.slice(0, 10).map(function(f){
+        return '<tr><td class="num">' + esc(tickerSeen(f.firstSeen)) + '</td>'
+          + '<td><a href="' + esc(f.slug) + '">' + esc(f.country) + '</a></td>'
+          + '<td>' + esc(f.metricShort) + '</td>'
+          + '<td class="num">' + esc(f.valueStr) + '</td>'
+          + '<td class="lr-period">' + esc(f.dateStr) + '</td></tr>';
+      }).join("");
+      var wrap = document.createElement("section");
+      wrap.id = "latestReleases";
+      wrap.setAttribute("aria-label", "Latest releases");
+      wrap.innerHTML = '<h2>Latest releases</h2><table><thead><tr><th>Added</th><th>Economy</th><th>Indicator</th>'
+        + '<th>Value</th><th class="lr-period">Period</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      var mapwrap = document.querySelector(".mapwrap");
+      (mapwrap || marker).insertAdjacentElement("afterend", wrap);
     });
   }
 
@@ -601,7 +604,7 @@
       var title = wrap.querySelector("h4");
       (title || list).insertAdjacentElement(title ? "afterend" : "beforebegin", banner);
     }
-    banner.innerHTML = '<b>Biggest partner:</b> ' + name.textContent.trim() + ' ' + value.textContent.trim();
+    banner.innerHTML = '<b>Biggest partner:</b> ' + name.textContent.trim() + ', ' + value.textContent.trim();
   }
   function watchTradePartnerLists(){
     $all(".tpm-ranklist").forEach(function(list){

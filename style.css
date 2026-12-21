@@ -971,7 +971,7 @@ a.ea-cty:hover{color:var(--navy);}
    it marks the banner data-expect; its row is reserved (invisible) from the first paint so nothing moves
    when the script fills it. The placeholder line matches one row of update buttons. */
 .newdata[hidden][data-expect]{display:flex; visibility:hidden;}
-.newdata[data-expect] #newdataText:empty::before{content:"Latest:"; display:inline-block; padding:4px 0; line-height:1.4; border:1px solid transparent;}
+.newdata[data-expect] #newdataText:empty::before{content:"New figures:"; display:inline-block; padding:4px 0; line-height:1.4; border:1px solid transparent;}
 /* v1.9.127: one line always (a big release day scrolls sideways instead of growing the banner),
    so the reserved row is exactly the banner's height at every width */
 .newdata{flex-wrap:nowrap;}
@@ -985,3 +985,62 @@ a.ea-cty:hover{color:var(--navy);}
 .mtoggle-pair > .mtoggle:first-child{border-radius:999px 0 0 999px;}
 .mtoggle-pair > .mtoggle:last-child{border-radius:0 999px 999px 0; margin-left:-1.5px;}
 .mtoggle-pair > .mtoggle.on{position:relative; z-index:1;}
+
+/* ==========================================================================
+   v2.0.32 plain design (tools/migrate_v2032.py). Each rule below replaces a
+   decorative pattern with a conventional one; "html body" keeps these ahead
+   of the pages' own inline styles.
+   ========================================================================== */
+/* Sign Up and log-in: solid buttons, no animated ring or glow */
+html body .authbtn:not(.signed-in){background:#fff; color:var(--navy,#1E3A5C); border-radius:8px;}
+html body .authbtn:not(.signed-in)::before, html body .authbtn:not(.signed-in)::after{content:none; display:none; animation:none;}
+html body .authbtn:not(.signed-in):hover{background:#E3ECF5; color:var(--navy,#1E3A5C);}
+html body .auth-login-shine{background:var(--blue,#37659E); border-radius:8px;}
+html body .auth-login-shine::before, html body .auth-login-shine::after{content:none; display:none; animation:none;}
+html body .auth-login-shine:hover{background:#2C5384;}
+/* New figures line on country pages: plain text and links */
+html body .newdata, html[data-theme="dark"] body .newdata{background:none !important; border:0 !important; box-shadow:none; padding:0;
+  margin:10px 0 14px; border-radius:0; backdrop-filter:none; -webkit-backdrop-filter:none; color:var(--ink2) !important; font-size:14px;}
+html[data-theme="dark"] body .newdata #newdataText, html[data-theme="dark"] body .newdata .lastupdated{color:var(--ink2) !important;}
+html body .newdata .pulse{display:none;}
+html body .newdata #newdataText{gap:4px 6px;}
+html body .newdata #newdataText > span:first-child{font-weight:700; color:var(--ink);}
+html body .newdata-link{background:none; border:0; padding:0; border-radius:0; color:var(--blue,#37659E);
+  font-weight:600; text-decoration:underline; text-underline-offset:2px; cursor:pointer;}
+html body .newdata-link:hover, html body .newdata-link:focus-visible{background:none; color:var(--ink);}
+html body .newdata-sep{color:var(--ink2); margin-left:-4px;}
+html[data-theme="dark"] body .newdata-link{color:#9CC3E8;}
+/* Homepage: "Popular:" text links */
+html body .home-pop{gap:4px 14px; margin:14px 0 4px;}
+html body .home-pop-lab{text-transform:none; letter-spacing:0; font-size:14px; font-weight:600; color:var(--ink);}
+html body .home-pop .ea-btn{background:none; border:0; box-shadow:none; padding:0; min-height:0; color:var(--blue,#37659E);
+  font-weight:600; text-decoration:underline; text-underline-offset:2px;}
+html body .home-pop .ea-btn:hover{color:var(--ink); background:none;}
+/* Homepage: Latest releases table (mobile.js) */
+#latestReleases{margin:28px 0 8px;}
+#latestReleases h2{font-size:20px; margin:0 0 10px;}
+#latestReleases table{width:100%; border-collapse:collapse; font-size:14px;}
+#latestReleases th{text-align:left; font-weight:600; color:var(--ink2); border-bottom:1px solid var(--hair); padding:6px 10px 6px 0;}
+#latestReleases td{border-bottom:1px solid var(--hair); padding:7px 10px 7px 0; vertical-align:top;}
+#latestReleases td.num{font-variant-numeric:tabular-nums; white-space:nowrap;}
+#latestReleases a{color:var(--blue,#37659E);}
+html[data-theme="dark"] #latestReleases a{color:#9CC3E8;}
+@media (max-width:760px){ #latestReleases .lr-period{display:none;} #latestReleases table{font-size:13px;} }
+/* Callouts: plain text, no box or coloured border */
+html body .tpm-partner-banner, html body #cmpGapBanner, html body #calNextUp, html body #dashGlance{
+  background:none; border:0; border-radius:0; padding:0; margin:6px 0 12px;}
+html body .tpm-partner-banner b, html body #cmpGapBanner b, html body #calNextUp b, html body #dashGlance b{color:var(--ink);}
+html body .tpm-scopenote{background:none; border:0; padding:0; border-radius:0; color:var(--ink2);}
+html[data-theme="dark"] body .tpm-scopenote{background:none;}
+html body .tpm-scopenote strong{color:var(--ink);}
+/* Text pages: document layout, not cards */
+html body section.doc-sec{background:none; border:0; box-shadow:none; border-radius:0; padding:0 0 24px;
+  margin:0 0 24px; border-bottom:1px solid var(--hair);}
+html body section.doc-sec:last-of-type{border-bottom:0;}
+html body section.doc-sec:first-of-type{margin-top:24px;}
+html[data-theme="dark"] body section.doc-sec{background:none;}
+/* Homepage: the ticker's reserved row is gone with the ticker */
+html body header.page:has(> .hero-h1):not(:has(#homeTicker)) > .subline{padding-bottom:0 !important;}
+/* No entrance animations */
+html body #cookieBanner.show{animation:none;}
+html body .cap-warn.flag{animation:none;}
