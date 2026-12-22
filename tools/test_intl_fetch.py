@@ -14,6 +14,7 @@ import intl_fetch as F  # noqa: E402
 import intl_partners as P  # noqa: E402
 
 CODES = "ua bd ke ae kz dz qa kw et do gh gt uz om ao lk".split()
+CODES += "rs ci tz uy az ug jo tn py bh np hn ge ba zm al am mn jm mk".split()   # v2.0.36
 fails = 0
 
 
@@ -76,6 +77,17 @@ check(__import__("fetch_bd").CFG.policy is None,
       "bd: no policy rate (IMF MFS166 for Bangladesh is the bank rate, 4.0% since 2022, not the repo rate)")
 check(__import__("fetch_uz").CFG.gdp == "weo", "uz: annual GDP from the WEO (World Bank series breaks in 2017)")
 check(__import__("fetch_lk").CFG.qnea == ("NSA", "2015-Q1"), "lk: QNEA from 2015-Q1 (price-base break)")
+
+# v2.0.36: series the IMF publishes under the right name but with the wrong content
+for c, why in (("np", "MFS166 is the bank rate, 5.75%, not the 4.25% policy rate"),
+               ("jo", "MFS166 read 5.50% in July 2026, when the main rate was kept at 5.75%"),
+               ("mn", "MFS166 is an average, 7.64% in November 2020 when the policy rate was 6%"),
+               ("ba", "currency board")):
+    check(__import__(f"fetch_{c}").CFG.policy is None, f"{c}: no policy rate ({why})")
+check(__import__("fetch_am").CFG.qnea is None, "am: no QNEA (its volume series grew 20.4% in 2022, real GDP 12.6%)")
+check(__import__("fetch_hn").CFG.trade is None, "hn: no ITG trade (exports are half of the WTO's)")
+check(__import__("fetch_ug").CFG.gdp == "weo", "ug: calendar-year GDP from the WEO (the World Bank's is fiscal-year)")
+check(__import__("fetch_np").CFG.cpi_start == "2007-08", "np: y/y CPI from 2007-08 (the IMF repeats a year of the index before then)")
 
 # Partner coverage guard
 rows = [{"TIME_PERIOD": "2025", "INDICATOR": f, "COUNTERPART_COUNTRY": c, "OBS_VALUE": "1"}

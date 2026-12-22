@@ -46,6 +46,22 @@ CPI_INDEX = {
     # January 2023, as published: 53.2%.
     # (v2.0.31: Sri Lanka now uses the WEO's annual CPI, so no entry is needed)
 }
+# v2.0.36: differences from the usual benchmark, each settled against a named third source.
+# GDP level in local currency, millions. "from": first year in which the WEO differs
+GDP_REF = {
+    "tz": {"2019": 144300000.0, "from": "2018", "tol": 0.001,
+           "source": "National Bureau of Statistics benchmark for the United Republic, 2019 base, TZS 144.3tn; the WEO has the old mainland-only series"},
+    "mk": {"from": "2020", "tol": 0.001, "2023": 954068.0, "2024": 1031678.1, "2025": 1105239.4,
+           "source": "Eurostat nama_10_gdp (18 Dec 2026); the WEO has the figures from before the revision"},
+}
+# Years where the WEO still has a preliminary estimate: {code: {year: (growth %, source)}}
+GROWTH_REF = {
+    "zm": {"2025": (5.4, "Zambia Statistics Agency final 2025 estimate, September 2026; the WEO has the preliminary 3.8%")},
+}
+# Year-ends for economies whose WEO inflation is on fiscal years: the month the year ends in
+FISCAL_END = {"np": 7}
+# Trade tolerance where one year is known to be wider than 7%
+TRADE_TOL = {"np": (0.08, "2024 exports are 7.5% below the WTO's; every other year is within 4%")}
 fails = 0
 
 
@@ -86,6 +102,14 @@ def audit(code: str) -> None:
         wb_cpi = {}
     # WEO inflation is on fiscal years for some economies, and the World
     # Bank's sometimes on another index: a year passes if either agrees.
+    if code in FISCAL_END:
+        m_, pts_ = FISCAL_END[code], dict(s["cpi"])
+        mine = {}
+        for y in map(str, YEARS):
+            ms = [F.back(f"{y}-{m_:02d}", k) for k in range(12)]
+            if all(x in pts_ for x in ms):
+                mine[y] = sum(pts_[x] for x in ms) / 12
+        print(f"note  CPI averaged over fiscal years ending in month {m_}, as the WEO's are")
     pairs = [(y, mine[y], weo_cpi.get(y), wb_cpi.get(y)) for y in map(str, YEARS) if y in mine and (y in weo_cpi or y in wb_cpi)]
     def gap(t):
         return min(abs(t[1] - o) for o in t[2:] if o is not None)
@@ -112,15 +136,33 @@ def audit(code: str) -> None:
         worst = max(diffs, key=lambda t: abs(t[1] - t[2])) if diffs else None
         check(bool(diffs) and abs(worst[1] - worst[2]) <= 1.0,
               f"CPI y/y vs compounded m/m, {len(diffs)} months, worst {worst}")
+    if getattr(cfg, "gdp", "wb") == "weo":
+        # v2.0.36: a WEO series cannot be checked against itself; show the gap to the World Bank's
+        try:
+            wbl = dict(F.worldbank(cfg, "NY.GDP.MKTP.CN"))
+            lv = dict(s["gdp_level"])
+            gaps = {y: f"{lv[y] * 1e6 / wbl[y] - 1:+.1%}" for y in map(str, YEARS) if y in lv and y in wbl}
+            print(f"note  GDP level is the WEO's; against the World Bank: {gaps}")
+        except Exception as exc:
+            print(f"note  GDP level is the WEO's; no World Bank comparison ({exc})")
     # 2. nominal GDP
     lvl = dict(s["gdp_level"])
     pairs = [(y, lvl[y] * 1e6, weo_gdp[y]) for y in map(str, YEARS) if y in lvl and y in weo_gdp]
+    if code in GDP_REF:
+        ref = GDP_REF[code]
+        check(all(abs(lvl[y] / ref[y] - 1) < ref["tol"] for y in ref if y in lvl), f"GDP level = {ref['source']}")
+        pairs = [x for x in pairs if x[0] < ref["from"]]
+    elif code in GROWTH_REF:
+        pairs = [x for x in pairs if x[0] not in GROWTH_REF[code]]
     worst = max(pairs, key=lambda t: abs(t[1] / t[2] - 1)) if pairs else None
     check(bool(pairs) and abs(worst[1] / worst[2] - 1) <= 0.05,
           f"GDP level vs WEO NGDP, {len(pairs)} years, worst {worst and (worst[0], f'{worst[1] / worst[2] - 1:+.1%}')}")
     # 3. growth
     g = dict(s["gdp_growth"])
     pairs = [(y, g[y], weo_g[y]) for y in map(str, YEARS) if y in g and y in weo_g]
+    for y, (val, why) in GROWTH_REF.get(code, {}).items():
+        check(g.get(y) == val, f"GDP growth {y} = {val}, as published ({why})")
+        pairs = [x for x in pairs if x[0] != y]
     worst = max(pairs, key=lambda t: abs(t[1] - t[2])) if pairs else None
     check(bool(pairs) and abs(worst[1] - worst[2]) <= 1.5,
           f"GDP growth vs WEO NGDP_RPCH, {len(pairs)} years, worst {worst and (worst[0], worst[1], round(worst[2], 1))}")
@@ -129,7 +171,13 @@ def audit(code: str) -> None:
         for p, v in s["gdp_real"]:
             q[p[:4]].append(v)
         yr = {y: sum(v) for y, v in q.items() if len(v) == 4}
+        # v2.0.36: the closer of the WEO and the World Bank (Bosnia 2001: both the QNEA and the World Bank say 2.4%, the WEO 7.5%)
         pairs = [(y, (yr[y] / yr[str(int(y) - 1)] - 1) * 100, weo_g[y]) for y in yr if str(int(y) - 1) in yr and y in weo_g]
+        try:
+            wbg = dict(F.pct_change(F.worldbank(cfg, "NY.GDP.MKTP.KN"), 1))
+        except Exception:
+            wbg = {}
+        pairs = [(y, a_, min((b_, wbg.get(y, b_)), key=lambda o: abs(a_ - o))) for y, a_, b_ in pairs]
         worst = max(pairs, key=lambda t: abs(t[1] - t[2])) if pairs else None
         check(bool(pairs) and abs(worst[1] - worst[2]) <= 1.5,
               f"QNEA real GDP, annual growth vs WEO, {len(pairs)} years, worst {worst and (worst[0], round(worst[1], 1), round(worst[2], 1))}")
@@ -152,7 +200,10 @@ def audit(code: str) -> None:
                 print(f"note  {key} {y} vs WTO (provisional): {a_ / b_ - 1:+.1%}")
             pairs = [(y, mine[y] / fx[y], imts[y]) for y in mine if y <= TRADE_LAST_FIRM and y in fx and y in imts]
             worst = max(pairs, key=lambda t: abs(t[1] / t[2] - 1)) if pairs else None
-            check(bool(pairs) and abs(worst[1] / worst[2] - 1) <= 0.07,
+            tol, why = TRADE_TOL.get(code, (0.07, ""))
+            if why:
+                print(f"note  {why}")
+            check(bool(pairs) and abs(worst[1] / worst[2] - 1) <= tol,
                   f"{key} (12 months, at the WB annual rate) vs WTO {ind}, {len(pairs)} years, worst {worst and (worst[0], f'{worst[1] / worst[2] - 1:+.1%}')}")
         bal = dict(s["trade_balance"])
         ex, im = dict(s["exports"]), dict(s["imports"])

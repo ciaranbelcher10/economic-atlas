@@ -31,12 +31,12 @@ H10 = {
 # Currencies with no free official daily or monthly series: World Bank
 # PA.NUS.FCRF annual average, read from the country's own data file
 # (fx_to_usd, local currency per US$).
-ANNUAL = {"ARS", "CLP", "COP", "IDR", "ILS", "MAD", "PLN", "TRY", "CZK", "HUF", "RON", "SAR", "PHP", "VND", "NGN", "EGP", "PEN", "ISK", "PKR", "RUB", "CRC", "UAH", "BDT", "KES", "AED", "KZT", "DZD", "QAR", "KWD", "ETB", "DOP", "GHS", "GTQ", "UZS", "OMR", "AOA", "LKR"}
+ANNUAL = {"ARS", "CLP", "COP", "IDR", "ILS", "MAD", "PLN", "TRY", "CZK", "HUF", "RON", "SAR", "PHP", "VND", "NGN", "EGP", "PEN", "ISK", "PKR", "RUB", "CRC", "UAH", "BDT", "KES", "AED", "KZT", "DZD", "QAR", "KWD", "ETB", "DOP", "GHS", "GTQ", "UZS", "OMR", "AOA", "LKR", "RSD", "XOF", "TZS", "UYU", "AZN", "UGX", "JOD", "TND", "PYG", "BHD", "NPR", "HNL", "GEL", "BAM", "ZMW", "ALL", "AMD", "MNT", "JMD", "MKD"}
 
 SYMBOL = {"USD": "$", "EUR": "\u20ac", "GBP": "\u00a3", "JPY": "\u00a5", "CAD": "C$", "AUD": "A$",
           "MXN": "MX$", "BRL": "R$", "SGD": "S$", "INR": "\u20b9", "KRW": "\u20a9", "IDR": "Rp",
           "ILS": "\u20aa", "ZAR": "R", "CNY": "CN\u00a5",
-          "THB": "\u0e3f", "TRY": "\u20ba", "ARS": "AR$", "CLP": "CLP$", "COP": "COL$", "MYR": "RM", "NZD": "NZ$", "PHP": "\u20b1", "TWD": "NT$", "VND": "\u20ab", "NGN": "\u20a6", "EGP": "E\u00a3", "PEN": "S/", "HKD": "HK$", "PKR": "Rs", "RUB": "\u20bd", "CRC": "\u20a1", "UAH": "\u20b4", "BDT": "\u09f3", "KES": "KSh", "AED": "AED", "KZT": "\u20b8", "DZD": "DA", "QAR": "QR", "KWD": "KD", "ETB": "Br", "DOP": "RD$", "GHS": "GH\u20b5", "GTQ": "Q", "UZS": "so\u02bbm", "OMR": "RO", "AOA": "Kz", "LKR": "Rs"}
+          "THB": "\u0e3f", "TRY": "\u20ba", "ARS": "AR$", "CLP": "CLP$", "COP": "COL$", "MYR": "RM", "NZD": "NZ$", "PHP": "\u20b1", "TWD": "NT$", "VND": "\u20ab", "NGN": "\u20a6", "EGP": "E\u00a3", "PEN": "S/", "HKD": "HK$", "PKR": "Rs", "RUB": "\u20bd", "CRC": "\u20a1", "UAH": "\u20b4", "BDT": "\u09f3", "KES": "KSh", "AED": "AED", "KZT": "\u20b8", "DZD": "DA", "QAR": "QR", "KWD": "KD", "ETB": "Br", "DOP": "RD$", "GHS": "GH\u20b5", "GTQ": "Q", "UZS": "so\u02bbm", "OMR": "RO", "AOA": "Kz", "LKR": "Rs", "RSD": "RSD", "XOF": "CFA", "TZS": "TSh", "UYU": "$U", "AZN": "\u20bc", "UGX": "USh", "JOD": "JD", "TND": "DT", "PYG": "\u20b2", "BHD": "BD", "NPR": "Rs", "HNL": "L", "GEL": "\u20be", "BAM": "KM", "ZMW": "ZK", "ALL": "Lek", "AMD": "\u058f", "MNT": "\u20ae", "JMD": "J$", "MKD": "MKD"}
 NAME = {"USD": "US dollar", "EUR": "euro", "GBP": "pound", "JPY": "yen", "CAD": "Canadian dollar",
         "AUD": "Australian dollar", "MXN": "Mexican peso", "BRL": "Brazilian real", "SGD": "Singapore dollar",
         "INR": "Indian rupee", "KRW": "South Korean won", "IDR": "Indonesian rupiah", "ILS": "Israeli shekel",
@@ -76,12 +76,32 @@ NAME = {"USD": "US dollar", "EUR": "euro", "GBP": "pound", "JPY": "yen", "CAD": 
         "UZS": "Uzbek som",
         "OMR": "Omani rial",
         "AOA": "Angolan kwanza",
-        "LKR": "Sri Lankan rupee"}
+        "LKR": "Sri Lankan rupee",
+        "RSD": "Serbian dinar",
+        "XOF": "West African CFA franc",
+        "TZS": "Tanzanian shilling",
+        "UYU": "Uruguayan peso",
+        "AZN": "Azerbaijani manat",
+        "UGX": "Ugandan shilling",
+        "JOD": "Jordanian dinar",
+        "TND": "Tunisian dinar",
+        "PYG": "Paraguayan guaran\u00ed",
+        "BHD": "Bahraini dinar",
+        "NPR": "Nepalese rupee",
+        "HNL": "Honduran lempira",
+        "GEL": "Georgian lari",
+        "BAM": "Bosnian convertible mark",
+        "ZMW": "Zambian kwacha",
+        "ALL": "Albanian lek",
+        "AMD": "Armenian dram",
+        "MNT": "Mongolian tugrik",
+        "JMD": "Jamaican dollar",
+        "MKD": "Macedonian denar"}
 QUOTE_NAME = {"USD": "US dollars", "EUR": "euros", "GBP": "pounds"}
 
 # Units of home currency per quoted figure, where one unit is worth very little.
 SCALE = {"JPY": 100, "INR": 100, "HUF": 100, "THB": 100, "TRY": 100, "KRW": 1000, "ARS": 1000,
-         "CLP": 1000, "COP": 1000, "IDR": 10000, "PHP": 100, "TWD": 100, "VND": 10000, "NGN": 1000, "EGP": 100, "ISK": 100, "PKR": 100, "RUB": 100, "CRC": 1000, "UAH": 100, "BDT": 100, "KES": 100, "KZT": 1000, "DZD": 100, "ETB": 100, "DOP": 100, "UZS": 10000, "AOA": 1000, "LKR": 100}
+         "CLP": 1000, "COP": 1000, "IDR": 10000, "PHP": 100, "TWD": 100, "VND": 10000, "NGN": 1000, "EGP": 100, "ISK": 100, "PKR": 100, "RUB": 100, "CRC": 1000, "UAH": 100, "BDT": 100, "KES": 100, "KZT": 1000, "DZD": 100, "ETB": 100, "DOP": 100, "UZS": 10000, "AOA": 1000, "LKR": 100, "RSD": 100, "XOF": 1000, "TZS": 1000, "UYU": 100, "UGX": 10000, "PYG": 10000, "NPR": 100, "HNL": 100, "ZMW": 100, "ALL": 100, "AMD": 1000, "MNT": 10000, "JMD": 100, "MKD": 100}
 
 # Where a currency was redenominated or replaced after hyperinflation, the
 # World Bank still reports the whole history in today's units, so the early
@@ -152,6 +172,22 @@ SERIES_START = {
     "AED": ("1973", "the dirham, introduced in 1973", "earlier World Bank years are for the currency used before"),
     "QAR": ("1973", "the Qatari riyal, introduced in 1973", "earlier World Bank years are for the currency used before"),
     "OMR": ("1970", "the rial, introduced in 1970", "earlier World Bank years are for the currency used before"),
+    # v2.0.36 (22 Dec 2026): each start matches the page's fx_to_usd floor.
+    "RSD": ("2001", "the unified exchange rate of late 2000", "earlier official rates were not market rates"),
+    "TZS": ("1994", "the market-based exchange rate introduced in 1993", "earlier official rates were not market rates"),
+    "UYU": ("1993", "the current peso, introduced in 1993", "earlier years are restated from older pesos"),
+    "AZN": ("1996", "the end of the early 1990s inflation", "earlier years span orders of magnitude"),
+    "UGX": ("1994", "the market-based exchange rate introduced in 1993", "earlier years span orders of magnitude"),
+    "PYG": ("1990", "the unified exchange rate of the 1989 reform", "earlier official rates were fixed, not market rates"),
+    "HNL": ("2000", "market rates", "the World Bank's figures for the 1990s are not market rates"),
+    "GEL": ("1996", "the lari, introduced in October 1995", "1996 is its first full year"),
+    "BAM": ("1998", "the convertible mark, introduced in 1998", "there are no earlier rates for it"),
+    "ZMW": ("1995", "the years after the high inflation of the early 1990s", "earlier years span orders of magnitude"),
+    "ALL": ("1993", "the floating exchange rate of 1992", "earlier official rates were not market rates"),
+    "AMD": ("1995", "the dram, introduced in November 1993", "1994 was a year of very high inflation"),
+    "MNT": ("1994", "the floating exchange rate of 1993", "earlier official rates were not market rates"),
+    "JMD": ("1992", "the exchange rate freed in September 1991", "earlier official rates were not market rates"),
+    "MKD": ("1994", "the denar as redenominated in 1993", "earlier years are restated from the older denar"),
 }
 
 EURO_MEMBERS = {"Austria", "France", "Germany", "Ireland", "Italy", "Netherlands", "Spain", "Belgium", "Portugal", "Finland", "Greece", "Slovakia", "Croatia", "Bulgaria", "Lithuania", "Estonia", "Latvia", "Slovenia", "Luxembourg", "Cyprus", "Malta"}
@@ -222,6 +258,26 @@ COUNTRY_FX = {
     "Oman": ("OMR", "om", ["USD"]),
     "Angola": ("AOA", "ao", ["USD"]),
     "Sri Lanka": ("LKR", "lk", ["USD"]),
+    "Serbia": ("RSD", "rs", ["USD"]),
+    "C\u00f4te d'Ivoire": ("XOF", "ci", ["USD"]),
+    "Tanzania": ("TZS", "tz", ["USD"]),
+    "Uruguay": ("UYU", "uy", ["USD"]),
+    "Azerbaijan": ("AZN", "az", ["USD"]),
+    "Uganda": ("UGX", "ug", ["USD"]),
+    "Jordan": ("JOD", "jo", ["USD"]),
+    "Tunisia": ("TND", "tn", ["USD"]),
+    "Paraguay": ("PYG", "py", ["USD"]),
+    "Bahrain": ("BHD", "bh", ["USD"]),
+    "Nepal": ("NPR", "np", ["USD"]),
+    "Honduras": ("HNL", "hn", ["USD"]),
+    "Georgia": ("GEL", "ge", ["USD"]),
+    "Bosnia and Herzegovina": ("BAM", "ba", ["USD"]),
+    "Zambia": ("ZMW", "zm", ["USD"]),
+    "Albania": ("ALL", "al", ["USD"]),
+    "Armenia": ("AMD", "am", ["USD"]),
+    "Mongolia": ("MNT", "mn", ["USD"]),
+    "Jamaica": ("JMD", "jm", ["USD"]),
+    "North Macedonia": ("MKD", "mk", ["USD"]),
 }
 
 NBSP = "\u00a0"

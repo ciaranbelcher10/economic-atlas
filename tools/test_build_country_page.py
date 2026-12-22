@@ -27,6 +27,8 @@ STR = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 
 
 def norm(t):
+    # v2.0.36: a page built in preview has its own currency symbol first in the list; the order means nothing
+    t = re.sub(r"ISO_GLYPH = \{([^}]*)\}", lambda m: "ISO_GLYPH = {" + ", ".join(sorted(x.strip() for x in m.group(1).split(","))) + "}", t)
     for rx, r in IGN:
         t = rx.sub(r, t)
     return t
@@ -34,6 +36,9 @@ def norm(t):
 
 def main():
     want = sys.argv[1:]
+    sys.path.insert(0, ROOT)
+    import preview
+    in_preview = set(preview.load())
     specs = sorted(p for p in glob.glob(os.path.join(ROOT, "tools/country_specs/*.json")) if not p.endswith(".citations.json"))
     tmp = tempfile.mkdtemp()
     work = os.path.join(tmp, "repo")
@@ -42,6 +47,8 @@ def main():
     for p in specs:
         spec = json.load(open(p, encoding="utf-8"))
         if want and spec["code"] not in want:
+            continue
+        if spec["name"] in in_preview:   # v2.0.36: its page is in the private bucket, not the repo
             continue
         n += 1
         live = open(os.path.join(ROOT, spec["slug"] + ".html"), encoding="utf-8").read()

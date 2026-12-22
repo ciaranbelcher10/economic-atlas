@@ -71,6 +71,9 @@ def main() -> int:
 
     for rel in sorted(public):
         s = open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace").read()
+        # v2.0.36: Chartmaker offers the typeface Georgia; its menu option and font table are not the country
+        for font in ('<option value="georgia">Georgia</option>', "georgia: \"Georgia, 'Times New Roman', serif\""):
+            s = s.replace(font, "") if rel == "chartmaker.html" else s
         text = visible_text(s) if rel.endswith(".html") else ""
         for n, code, slug, word in targets:
             checks += 1

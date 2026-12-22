@@ -72,6 +72,7 @@ class Config:
     trade: tuple | None = None     # (exports valuation, imports valuation), e.g. ("FOB", "CIF")
     trade_start: str = "2000-01"   # first month, after any gap in the IMF's series
     unemployment: str = "weo"      # "weo" or "wb"
+    cpi_start: str = "2000-01"  # v2.0.36: first month of the y/y rate (Nepal: 2007-08, see fetch_np.py)
     cpi_mom_start: str = "2000-01"  # v2.0.31: first month of cpi_mom (Ghana: 2013, see fetch_gh.py)
     gdp: str = "wb"                # annual GDP level/real/growth: "wb" or "weo" (where WB's series breaks)
     fx_floor: str | None = None    # first year of fx_to_usd (and so of "Dollarise")
@@ -213,8 +214,8 @@ def cpi_imf(cfg: Config) -> dict:
         pts = [[p, round(v, 1)] for p, v in monthly(rows, {"COICOP_1999": "_T", "TYPE_OF_TRANSFORMATION": tr})]
         lo, hi = (-30, 400) if key == "cpi" else (-30, 100)
         check_band(pts, lo, hi, f"IMF CPI {key}")
-        if key == "cpi_mom":
-            pts = [p for p in pts if p[0] >= cfg.cpi_mom_start]
+        first = cfg.cpi_mom_start if key == "cpi_mom" else cfg.cpi_start
+        pts = [p for p in pts if p[0] >= first]
         out[key] = require_current(pts, MONTHLY_MAX_AGE, f"IMF CPI {key}")
     cpi_cross_check(cfg, out["cpi"])
     return out

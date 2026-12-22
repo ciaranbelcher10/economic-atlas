@@ -455,7 +455,7 @@ def step_counts(s):
         t = rd(rel)
         wr(rel, t, claim.sub(lambda m: str(n) + m.group(1), t), f"country count {old} -> {n}")
     t = rd("check_data_freshness.py")
-    wr("check_data_freshness.py", t, re.sub(r"# All \d\d country data files", f"# All {n} country data files", t), "count comment")
+    wr("check_data_freshness.py", t, re.sub(r"# All \d{2,3} country data files", f"# All {n} country data files", t), "count comment")
 
 # ------------------------------------------------------------------ v2.0.20 surfaces
 # Everything below was added to the site after v1.7.4 and was wired by hand for every country since.
@@ -577,7 +577,7 @@ def step_alert_slug(s):
     j = t.index("\n}", m.end())
     if re.search(re.escape(json.dumps(s["name"])) + r"\s*:", t[m.end():j]):
         return
-    wr(rel, t, t[:j] + f'\n    {json.dumps(s["name"])}: {json.dumps(s["slug"])},' + t[j:], "COUNTRY_SLUGS")
+    wr(rel, t, t[:j] + f'\n    {json.dumps(s["name"], ensure_ascii=False)}: {json.dumps(s["slug"])},' + t[j:], "COUNTRY_SLUGS")
 
 
 def step_generator_text(s):

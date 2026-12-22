@@ -194,9 +194,9 @@ def main():
             check(f in oecd_turn.GROUPS, f"{f} calls the OECD but has no oecd_turn.GROUPS entry (it would call every hour)")
 
     # counts in copy
-    m = re.search(r"\b(\d\d) economies\b", texts["index.html"])
+    m = re.search(r"\b(\d{2,3}) economies\b", texts["index.html"])
     check(m and int(m.group(1)) == n_countries, f"index.html says {m.group(1) if m else '?'} economies, COUNTRIES has {n_countries}")
-    for m in re.finditer(r"across (\d\d) countries", compare):
+    for m in re.finditer(r"across (\d{2,3}) countries", compare):
         check(int(m.group(1)) == n_countries, f"compare.html says {m.group(1)} countries, COUNTRIES has {n_countries}")
     check(len(cdf.DATA_FILES) == len(g.COUNTRIES), f"check_data_freshness.DATA_FILES has {len(cdf.DATA_FILES)}, COUNTRIES has {len(g.COUNTRIES)} (incl. preview)")
 

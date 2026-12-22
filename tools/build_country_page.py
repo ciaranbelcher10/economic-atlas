@@ -430,6 +430,13 @@ def main():
     if cur and cur != "EUR" and 'fx_cny_usd:"exchange-rate"' in s:
         s = s.replace('fx_cny_usd:"exchange-rate"', f'fx_{cur.lower()}_usd:"exchange-rate"')
 
+    # ---------- currency symbol (v2.0.36) ----------
+    # The template only knows the symbols of released economies (add_country.step_glyph adds the
+    # rest on release), so a preview page showed "XOF58.1tn" where the released one reads "CFA58.1tn".
+    m = re.search(r"ISO_GLYPH = \{[^}]*\}", s)
+    if m and cur and spec.get("glyph") and not re.search(r"\b" + cur + r"\s*:", m.group(0)):
+        s = s[:m.end() - 1].rstrip() + f", {cur}:{json.dumps(spec['glyph'])}" + s[m.end() - 1:]
+
     # ---------- IMF partner wording (v2.0.29) ----------
     # Partner maps fetched from the IMF's IMTS (spec "partners": "imf"; the Russia and
     # Costa Rica pages were patched by hand on 13 Dec, now done here) credit the IMF, not
