@@ -423,15 +423,41 @@ def put(out, key, pts, label, unit, freq):
     print(f"  ok  {key:<20} {len(pts):>5} observations ({pts[0][0]} to {pts[-1][0]}, {freq})")
 
 
+def fx_missing_years(cfg: Config, pts: list, out: dict) -> list:
+    """Rates for years that have GDP but no official average yet (v2.0.37).
+
+    PA.NUS.FCRF comes from the IMF, which can be a year behind (Ethiopia and Tanzania had no
+    2025). Reusing the last rate put Ethiopia's 2025 GDP at $182.7bn; the World Bank's own
+    figure is $126.4bn. PA.NUS.ATLS is the rate the World Bank itself converts that GDP at.
+    The official average takes over as soon as it is published.
+    """
+    gdp = (out["series"].get("gdp_level") or {}).get("points") or []
+    last = pts[-1][0]
+    need = {p[0] for p in gdp if len(p[0]) == 4 and p[0] > last}
+    if not need:
+        return []
+    try:
+        extra = [p for p in worldbank(cfg, "PA.NUS.ATLS") if p[0] in need and p[1] > 0]
+        if extra:
+            check_level(pts[-1:] + extra, "World Bank PA.NUS.ATLS")
+    except Exception as exc:
+        print(f"NOTE  fx_to_usd            no rate for {sorted(need)}: {exc}")
+        return []
+    if extra:
+        print(f"  ok  fx_to_usd            {', '.join(p[0] for p in extra)} from World Bank PA.NUS.ATLS (no official average yet)")
+    return extra
+
+
 def fx(cfg: Config, out: dict, prev_full: dict) -> None:
     try:
         pts = [p for p in worldbank(cfg, "PA.NUS.FCRF") if p[1] > 0 and (not cfg.fx_floor or p[0] >= cfg.fx_floor)]
         check_level(pts, "World Bank PA.NUS.FCRF")
+        pts = pts + fx_missing_years(cfg, pts, out)
         rec = {"pair": f"{cfg.cur}/USD", "rate": pts[-1][1], "as_of": pts[-1][0], "direction": "divide", "history": pts}
         if cfg.fx_floor:
             rec["floor"] = cfg.fx_floor
         out["fx_to_usd"] = rec
-        print(f"  ok  fx_to_usd            {pts[-1][1]} {cfg.cur_word} per US$ ({pts[-1][0]}, World Bank PA.NUS.FCRF)")
+        print(f"  ok  fx_to_usd            {pts[-1][1]} {cfg.cur_word} per US$ ({pts[-1][0]}, World Bank)")
     except Exception as exc:
         print(f"FAIL  fx_to_usd            {exc}")
     if not out.get("fx_to_usd") and prev_full.get("fx_to_usd"):

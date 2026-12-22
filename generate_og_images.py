@@ -23,6 +23,7 @@ immediately after the fetch step, alongside generate_indicator_pages.py,
 so the cards never drift away from the published figures.
 """
 import json, os
+import preview
 from PIL import Image, ImageDraw, ImageFont
 
 from generate_indicator_pages import (
@@ -136,8 +137,11 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     made = 0
     fx_missing = []
+    in_preview = set(preview.load())
 
     for country_name, (iso2, slug, alpha2, region) in COUNTRIES.items():
+        if country_name in in_preview:   # v2.0.37: og/ is public, and the bot commits all of it
+            continue
         data_path = os.path.join(ROOT, data_file_for(iso2))
         if not os.path.exists(data_path):
             continue
