@@ -80,6 +80,27 @@ for page in ("kenya.html", "compare.html", "dashboard.html", "chartmaker.html", 
     got = json.loads(r.stdout)
     bad = [(i, p, g, w) for i, (gs, ws) in enumerate(zip(got, want)) for p, g, w in zip(periods, gs, ws) if abs(g - w) > 1e-9 * abs(w)]
     check(not bad, f"{page}: rateForPeriod differs from Python: {bad[:3]}")
+# v2.0.39: with the BIS down, the IMF fills in, and committed (BIS) months win over the IMF's
+import tempfile  # noqa: E402
+keep = F.fetch, F.fetch_imf, F.committed_months
+with tempfile.TemporaryDirectory() as d:
+    def run(imf, kept):
+        with open(os.path.join(d, "data-tr.json"), "w") as f:
+            json.dump({"fx_to_usd": {"direction": "divide", "rate": 20.0, "as_of": "2025", "history": annual}}, f)
+        F.fetch = lambda areas, start: {}
+        F.fetch_imf = lambda areas, start: imf
+        F.committed_months = lambda *a: kept
+        F.extend(d)
+        return json.load(open(os.path.join(d, "data-tr.json")))["fx_to_usd"]
+    both = {"TR": {**y25, **y26}}
+    check(run(both, [])["history"] == hist, "BIS down: the IMF's months are used")
+    check(run(both, [["2026-01", 24.1]])["history"][2:] == [["2026-01", 24.1]] + new[1:], "committed months win over the IMF's")
+    check(run({}, [["2026-01", 24.1]])["history"][2:] == [["2026-01", 24.1]], "both down: committed months are kept")
+    check(run({}, [])["history"] == annual, "both down, nothing committed: annual rates")
+F.fetch, F.fetch_imf, F.committed_months = keep
+homes = {f[5:7].upper() for n_, (h_, s_, _q) in C.COUNTRY_FX.items() if h_ in C.ANNUAL for f in [C.data_file(s_)]}
+check(homes - set(F.ISO3) == {"ET", "TZ"}, f"every annual-rate economy has an IMF code: {homes - set(F.ISO3)}")
+
 # Compare's yearly currency change must not notice the months
 src = js_fn("compare.html", "fxChangeSeries")
 code = src + f"\nconst f=h=>JSON.stringify(fxChangeSeries({{direction:'divide',history:h}}));console.log(f({json.dumps(annual)})===f({json.dumps(hist)}), {json.dumps([[h, F.annual_history(h)] for h in real])}.every(([a,b])=>f(a)===f(b)&&f(a)!=='null'))"

@@ -45,6 +45,7 @@ from datetime import datetime, timezone
 
 import requests
 
+import fx_recent
 import imf_weo
 import series_guard
 
@@ -227,15 +228,27 @@ _BIS_RATE: dict = {}
 
 
 def bis_monthly_rate() -> dict:
-    """BIS monthly average dong per US$, single gaps filled; read once per run."""
+    """BIS monthly average dong per US$, single gaps filled; read once per run.
+    v2.0.39: the IMF's monthly averages when the BIS does not answer."""
     if not _BIS_RATE:
-        r = requests.get(BIS_FX_AVG_URL, timeout=60, headers=dict(UA, Accept="text/csv"))
-        print(f"  [bis] WS_XRU M.VN.VND.A status={r.status_code}")
-        r.raise_for_status()
-        rate = {row["TIME_PERIOD"]: float(row["OBS_VALUE"]) for row in csv.DictReader(io.StringIO(r.text))
-                if row.get("OBS_VALUE") not in (None, "", "NaN") and re.fullmatch(r"\d{4}-\d{2}", row.get("TIME_PERIOD", ""))}
-        _BIS_RATE.update(fill_single_gaps(rate))
+        try:
+            _BIS_RATE.update(_from_bis())
+        except Exception as exc:
+            rate = fx_recent.fetch_imf({"VN"}, "2000-01").get("VN")
+            if not rate:
+                raise
+            print(f"  [bis] not available ({exc}): using the IMF's monthly averages")
+            _BIS_RATE.update(fill_single_gaps(rate))
     return _BIS_RATE
+
+
+def _from_bis() -> dict:
+    r = requests.get(BIS_FX_AVG_URL, timeout=60, headers=dict(UA, Accept="text/csv"))
+    print(f"  [bis] WS_XRU M.VN.VND.A status={r.status_code}")
+    r.raise_for_status()
+    rate = {row["TIME_PERIOD"]: float(row["OBS_VALUE"]) for row in csv.DictReader(io.StringIO(r.text))
+            if row.get("OBS_VALUE") not in (None, "", "NaN") and re.fullmatch(r"\d{4}-\d{2}", row.get("TIME_PERIOD", ""))}
+    return fill_single_gaps(rate)
 
 
 def fetch_trade() -> dict:

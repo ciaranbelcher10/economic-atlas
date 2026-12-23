@@ -20,7 +20,9 @@ Guards
 - The BIS mean must agree with the World Bank within 2% in the latest year for which the BIS has
   at least ten months; otherwise nothing is added.
 - No month may differ from the one before by more than a factor of 2.
-- If the BIS does not answer, the months in the last committed copy of the file are kept.
+- If the BIS does not answer (it was down from 23 Dec 2026), the months in the last committed copy
+  of the file are kept and the IMF's monthly averages (dataflow ER, XDC_USD, PA_RT) fill the rest,
+  under the same guards (v2.0.39).
 
 annual_history() is what anything drawing the annual series itself must use.
 Called by stamp_fx.stamp(), after every fetch script.
@@ -38,6 +40,13 @@ import requests
 import fx_config as C
 
 URL = "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_XRU/1.0/M.{areas}.*.A?startPeriod={start}&format=csv"
+IMF_URL = ("https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/ER/+/{areas}.XDC_USD.PA_RT.M"
+           "?c[TIME_PERIOD]=ge:{start}")
+ISO3 = {a: b for a, b in (x.split(":") for x in (
+    "AR:ARG CL:CHL CO:COL ID:IDN IL:ISR MA:MAR PL:POL TR:TUR CZ:CZE HU:HUN RO:ROU SA:SAU PH:PHL VN:VNM NG:NGA EG:EGY "
+    "PE:PER IS:ISL PK:PAK RU:RUS CR:CRI UA:UKR BD:BGD KE:KEN AE:ARE KZ:KAZ DZ:DZA QA:QAT KW:KWT DO:DOM GH:GHA GT:GTM "
+    "UZ:UZB OM:OMN AO:AGO LK:LKA RS:SRB CI:CIV UY:URY AZ:AZE UG:UGA JO:JOR TN:TUN PY:PRY BH:BHR NP:NPL HN:HND GE:GEO "
+    "BA:BIH ZM:ZMB AL:ALB AM:ARM MN:MNG JM:JAM MK:MKD").split())}   # not ET, TZ: no BIS rate, so none here either
 TOLERANCE = 0.02
 YEAR, MONTH = re.compile(r"\d{4}"), re.compile(r"\d{4}-\d{2}")
 
@@ -70,6 +79,35 @@ def fetch(areas, start):
             last = exc
         time.sleep(5 * (attempt + 1))
     print(f"fx_recent: BIS WS_XRU not available ({last}); months already on file are kept")
+    return {}
+
+
+def fetch_imf(areas, start):
+    """{area: {month: rate}} from the IMF, the backup for the BIS."""
+    want = {ISO3[a]: a for a in areas if a in ISO3}
+    last = None
+    for attempt in range(3):
+        try:
+            r = requests.get(IMF_URL.format(areas="+".join(sorted(want)), start=start.replace("-", "-M")), timeout=120,
+                             headers={"Accept": "text/csv"})
+            r.raise_for_status()
+            out = {}
+            for row in csv.DictReader(io.StringIO(r.text)):
+                p = (row.get("TIME_PERIOD") or "").replace("-M", "-")
+                try:
+                    v = float(row["OBS_VALUE"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if (v > 0 and MONTH.fullmatch(p) and row.get("COUNTRY") in want and row.get("INDICATOR") == "XDC_USD"
+                        and row.get("TYPE_OF_TRANSFORMATION") == "PA_RT" and (row.get("SCALE") or "0") == "0"):
+                    out.setdefault(want[row["COUNTRY"]], {})[p] = v
+            if out:
+                return out
+            last = "no observations"
+        except Exception as exc:
+            last = exc
+        time.sleep(5 * (attempt + 1))
+    print(f"fx_recent: IMF ER not available either ({last})")
     return {}
 
 
@@ -129,6 +167,7 @@ def extend(base_dir="."):
         return []
     start = min(int(b[6][-1][0]) for b in blocks.values()) - 1
     rates = fetch({b[1] for b in blocks.values()}, f"{start}-01")
+    imf = {} if rates else fetch_imf({b[1] for b in blocks.values()}, f"{start}-01")
     done = []
     for country, (home, area, filename, path, raw, payload, annual) in sorted(blocks.items()):
         fx = payload["fx_to_usd"]
@@ -139,7 +178,12 @@ def extend(base_dir="."):
                     print(f"fx_recent: {country} left on annual rates: {why}")
                 new = []
         else:
-            new = committed_months(base_dir, filename, str(annual[-1][0]))
+            kept = committed_months(base_dir, filename, str(annual[-1][0]))
+            new, why = recent_months(annual, {**imf.get(area, {}), **{p: v for p, v in kept}})
+            if new is None:
+                if why != "no later months":
+                    print(f"fx_recent: {country}: no months from the IMF: {why}")
+                new = kept
         hist = [list(p) for p in annual] + new
         if hist == fx.get("history"):
             continue
@@ -152,7 +196,7 @@ def extend(base_dir="."):
                 json.dump(payload, f, ensure_ascii="\\u" in raw, separators=(",", ":") if '":' in raw[:60] and '": ' not in raw[:60] else None)
         if new:
             done.append(f"{country} to {new[-1][0]}")
-    print(f"fx_recent: BIS monthly rates added after the World Bank's last year for {len(done)} economies: " + ", ".join(done))
+    print(f"fx_recent: {'BIS' if rates else 'IMF or committed'} monthly rates added after the World Bank's last year for {len(done)} economies: " + ", ".join(done))
     return done
 
 
