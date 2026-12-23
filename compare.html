@@ -34,7 +34,7 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 <style>
 :root{ --map-nodata: #E9EBE7; }
 /* ---- info button + popover (per-card data source & methodology) ---- */
@@ -3412,7 +3412,8 @@ var POLICY_RATE_KEYS = ["boe_rate", "fed_funds", "ecb_rate", "boj_rate", "overni
 function fxChangeSeries(fx){
   if(!fx || !Array.isArray(fx.history) || !fx.history.length) return null;
   if(fx.direction !== "multiply" && fx.direction !== "divide") return null;
-  var annual = /^\d{4}$/.test(String(fx.history[fx.history.length - 1][0]));
+  // v2.0.38: annual rates can be followed by this year's months; the annual figures are the series
+  var annual = fx.history.some(function(p){ return /^\d{4}$/.test(String(p[0])); });
   var by = {}, years = {};
   fx.history.forEach(function(p){ if(p[1] != null && isFinite(p[1])){ by[p[0]] = p[1]; years[String(p[0]).slice(0, 4)] = 1; } });
   var avg = {};

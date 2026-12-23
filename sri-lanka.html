@@ -83,7 +83,7 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 <style>
 .led{display:inline-block; width:9px; height:9px; border-radius:50%;
   margin-right:9px; vertical-align:middle; position:relative; top:-3px;}
@@ -2943,7 +2943,7 @@ const INFO_CONTENT = {
     description: "The total value of everything Sri Lanka produces in a year, at current prices.",
     source: "World Bank NY.GDP.MKTP.CN \u00b7 GDP at current prices, rupee million, annual.",
     real: "\u201cMake it real\u201d swaps this to the IMF's quarterly real GDP, in rupees, rolled into years, from 2015. This strips out the effect of price changes, so it shows genuine output growth rather than growth that's really just inflation.",
-    dollar: "\u201cDollarise\u201d converts each year at its own LKR/USD rate (World Bank PA.NUS.FCRF, annual average)."
+    dollar: "\u201cDollarise\u201d converts each year at its own LKR/USD rate (World Bank PA.NUS.FCRF, annual average). Months after the last published year use the Bank for International Settlements' average rate for the month, or the nearest month it has."
   },
   gdp_real: {
     description: "GDP adjusted for inflation, so changes reflect real output growth rather than price changes. Quarterly, from 2015. The IMF's series changes its price base at the start of 2015, so it is shown from then.",
@@ -3297,7 +3297,7 @@ function rerenderBase(){
       if(c) notes.push(`${k.replace(/_/g, " ")} is published in ${c}, so it is shown as published, not in US dollars`);
     });
   }
-  if(TOGGLE_STATE.real) notes.push("GDP shown in real terms (chained volume / constant prices)");
+  if(TOGGLE_STATE.real) notes.push("GDP shown in real terms (chained volume / constant prices)" + (s.gdp_per_capita ? "; GDP per capita stays in current prices" + (TOGGLE_STATE.capita ? "" : " (turn on Per capita for real GDP per person)") : ""));
   // v1.9.122 per capita: the button is off where there is no population (Taiwan); the note names dropped years
   const capitaBtn = document.getElementById("toggleCapita");
   if(capitaBtn){

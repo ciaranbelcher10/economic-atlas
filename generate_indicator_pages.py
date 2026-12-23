@@ -78,6 +78,7 @@ PC_ELIGIBLE = {"gdp_level", "gdp_real", "exports", "imports", "trade_balance", "
 
 # country display name -> (data-file code, page slug, alpha-2, region)
 import preview as _preview   # v2.0.27 preview mode
+from fx_recent import annual_history   # v2.0.38
 PREVIEW = _preview.PREVIEW
 
 COUNTRIES = {
@@ -741,6 +742,9 @@ def rate_for_period(p, hist):
         matches = [h for h in hist if h[0] == p]
     if matches:
         return sum(h[1] for h in matches) / len(matches)
+    same_year = [h for h in hist if h[0] == p[:4]]   # v2.0.38: as the pages (v1.9.131)
+    if same_year:
+        return same_year[0][1]
     k = _month_key(p)
     return min(hist, key=lambda h: abs(_month_key(h[0]) - k))[1]
 
@@ -1436,7 +1440,7 @@ def head_html(title, desc, canonical, og_image, jsonld, extra_css=""):
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../style.css?v=67">
+<link rel="stylesheet" href="../style.css?v=68">
 <link rel="stylesheet" href="../mobile.css?v=57">
 <link rel="stylesheet" href="../indicator.css?v={KIT_VERSION}">
 <script type="application/ld+json">
@@ -1716,7 +1720,7 @@ def rank_rows(ranking, catalogue_by_country):
             # From the block exactly as published (not the inverted page
             # series): the same arithmetic Compare's fxChangeSeries() runs.
             _fx = info["data"].get("fx_to_usd") or {}
-            _raw = [(p, v) for p, v in (_fx.get("history") or []) if v]
+            _raw = [(p, v) for p, v in annual_history(_fx.get("history")) if v]
             _rfreq = "years" if _raw and re.fullmatch(r"\d{4}", str(_raw[-1][0])) else "months"
             avgs = {y: fx_year_average(_raw, _rfreq, y) for y in range(Y - 6, Y + 1)}
             if avgs[Y] is None or avgs[Y - 1] is None:
@@ -2724,7 +2728,7 @@ def synth_fx_series(country, data):
     averages otherwise."""
     import fx_config as FXC
     fx = data.get("fx_to_usd") or {}
-    hist = fx.get("history") or []
+    hist = annual_history(fx.get("history"))   # v2.0.38: not this year's BIS months
     if country in FX_EURO_MEMBERS or not hist or fx.get("direction") not in ("multiply", "divide"):
         return None
     code = str(fx.get("pair", "")).split("/")[0]

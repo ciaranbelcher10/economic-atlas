@@ -83,7 +83,7 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 <style>
 .led{display:inline-block; width:9px; height:9px; border-radius:50%;
   margin-right:9px; vertical-align:middle; position:relative; top:-3px;}
@@ -2978,7 +2978,7 @@ const INFO_CONTENT = {
     description: "The total value of everything Iceland produces in a year, at current prices, on a rolling four-quarter basis.",
     source: "OECD quarterly national accounts (DF_QNA, T0102) \u00b7 Statistics Iceland's GDP at current prices, kr\u00f3na million, seasonally adjusted, quarterly.",
     real: "\u201cAdjust for inflation\u201d swaps this to GDP in chain-linked volumes, also quarterly. This strips out the effect of price changes, so it shows genuine output growth rather than growth that's really just inflation.",
-    dollar: "\u201cConvert to USD$\u201d converts each year at its own ISK/USD rate (World Bank PA.NUS.FCRF, annual average), from 1981."
+    dollar: "\u201cConvert to USD$\u201d converts each year at its own ISK/USD rate (World Bank PA.NUS.FCRF, annual average), from 1981. Months after the last published year use the Bank for International Settlements' average rate for the month, or the nearest month it has."
   },
   gdp_real: {
     description: "GDP adjusted for inflation, so changes reflect real output growth rather than price changes.",
@@ -3016,17 +3016,17 @@ const INFO_CONTENT = {
   exports: {
     description: "The value of goods Iceland sells to the rest of the world each month, in kr\u00f3nur.",
     source: "Statistics Iceland, external trade in goods (table UTA06001) \u00b7 exports of goods, free on board, kr\u00f3nur, monthly, from January 2011. January 2006 to December 2010 is the IMF's international trade in goods (ITG), US$ converted to kr\u00f3nur at the BIS monthly average rate, so the series changes source at the join.",
-    dollar: "Statistics Iceland's figures are in kr\u00f3nur, and \u201cConvert to USD$\u201d converts them at that year's World Bank rate. The months before 2011 come from the IMF in US dollars, converted to kr\u00f3nur at each month's BIS average rate, and \u201cConvert to USD$\u201d converts them back at that year's World Bank rate."
+    dollar: "Statistics Iceland's figures are in kr\u00f3nur, and \u201cConvert to USD$\u201d converts them at that year's World Bank rate. The months before 2011 come from the IMF in US dollars, converted to kr\u00f3nur at each month's BIS average rate, and \u201cConvert to USD$\u201d converts them back at that year's World Bank rate. Months after the last published year use the Bank for International Settlements' average rate for the month, or the nearest month it has."
   },
   imports: {
     description: "The value of goods Iceland buys from the rest of the world each month, in kr\u00f3nur.",
     source: "Statistics Iceland, external trade in goods (table UTA06001) \u00b7 imports of goods, cost, insurance and freight, kr\u00f3nur, monthly, from January 2011. January 2006 to December 2010 is the IMF's international trade in goods (ITG), US$ converted to kr\u00f3nur at the BIS monthly average rate, so the series changes source at the join.",
-    dollar: "Statistics Iceland's figures are in kr\u00f3nur, and \u201cConvert to USD$\u201d converts them at that year's World Bank rate. The months before 2011 come from the IMF in US dollars, converted to kr\u00f3nur at each month's BIS average rate, and \u201cConvert to USD$\u201d converts them back at that year's World Bank rate."
+    dollar: "Statistics Iceland's figures are in kr\u00f3nur, and \u201cConvert to USD$\u201d converts them at that year's World Bank rate. The months before 2011 come from the IMF in US dollars, converted to kr\u00f3nur at each month's BIS average rate, and \u201cConvert to USD$\u201d converts them back at that year's World Bank rate. Months after the last published year use the Bank for International Settlements' average rate for the month, or the nearest month it has."
   },
   trade_balance: {
     description: "Exports minus imports of goods. A negative number is a trade deficit.",
     source: "Statistics Iceland, external trade in goods (table UTA06001) \u00b7 exports less imports of goods, kr\u00f3nur, monthly, from January 2011. January 2006 to December 2010 is the IMF's international trade in goods (ITG), US$ converted to kr\u00f3nur at the BIS monthly average rate, so the series changes source at the join.",
-    dollar: "Statistics Iceland's figures are in kr\u00f3nur, and \u201cConvert to USD$\u201d converts them at that year's World Bank rate. The months before 2011 come from the IMF in US dollars, converted to kr\u00f3nur at each month's BIS average rate, and \u201cConvert to USD$\u201d converts them back at that year's World Bank rate."
+    dollar: "Statistics Iceland's figures are in kr\u00f3nur, and \u201cConvert to USD$\u201d converts them at that year's World Bank rate. The months before 2011 come from the IMF in US dollars, converted to kr\u00f3nur at each month's BIS average rate, and \u201cConvert to USD$\u201d converts them back at that year's World Bank rate. Months after the last published year use the Bank for International Settlements' average rate for the month, or the nearest month it has."
   },
   debt_gdp: {
     description: "Everything government owes, across all levels of government, compared with the size of the economy.",
@@ -3355,7 +3355,7 @@ function rerenderBase(){
       if(c) notes.push(`${k.replace(/_/g, " ")} is published in ${c}, so it is shown as published, not in US dollars`);
     });
   }
-  if(TOGGLE_STATE.real) notes.push("GDP shown in real terms (chained volume / constant prices)");
+  if(TOGGLE_STATE.real) notes.push("GDP shown in real terms (chained volume / constant prices)" + (s.gdp_per_capita ? "; GDP per capita stays in current prices" + (TOGGLE_STATE.capita ? "" : " (turn on Per capita for real GDP per person)") : ""));
   // v1.9.122 per capita: the button is off where there is no population (Taiwan); the note names dropped years
   const capitaBtn = document.getElementById("toggleCapita");
   if(capitaBtn){

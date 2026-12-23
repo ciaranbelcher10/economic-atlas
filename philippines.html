@@ -83,7 +83,7 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 <style>
 .led{display:inline-block; width:9px; height:9px; border-radius:50%;
   margin-right:9px; vertical-align:middle; position:relative; top:-3px;}
@@ -2997,7 +2997,7 @@ const INFO_CONTENT = {
     description: "The total value of everything the Philippines produces in a year, at current prices, on a rolling four-quarter basis.",
     source: "Philippine Statistics Authority (PSA) quarterly national accounts, OpenSTAT 0012B5BEXQ1 \u00b7 GDP at current prices, PHP million, not seasonally adjusted, quarterly.",
     real: "\u201cAdjust for inflation\u201d swaps this to PSA's seasonally adjusted GDP at constant 2018 prices, also quarterly. This strips out the effect of price changes, so it shows genuine output growth rather than growth that's really just inflation.",
-    dollar: "\u201cConvert to USD$\u201d converts each period converted at its own year's PHP/USD rate (World Bank PA.NUS.FCRF, annual average)."
+    dollar: "\u201cConvert to USD$\u201d converts each period converted at its own year's PHP/USD rate (World Bank PA.NUS.FCRF, annual average). Months after the last published year use the Bank for International Settlements' average rate for the month, or the nearest month it has."
   },
   gdp_real: {
     description: "GDP adjusted for inflation, the same production valued at constant 2018 prices, so changes reflect real output growth rather than price changes.",
@@ -3043,17 +3043,17 @@ const INFO_CONTENT = {
   exports: {
     description: "The value of goods the Philippines sells to the rest of the world each month, in pesos.",
     source: "IMF international trade in goods (ITG), from PSA \u00b7 exports of goods, free on board, US$ converted to pesos at the BIS monthly average rate, monthly.",
-    dollar: "PSA publishes trade in US dollars; the pesos shown are converted at each month's BIS average rate, and \u201cConvert to USD$\u201d converts back at that year's World Bank rate."
+    dollar: "PSA publishes trade in US dollars; the pesos shown are converted at each month's BIS average rate, and \u201cConvert to USD$\u201d converts back at that year's World Bank rate. Months after the last published year use the Bank for International Settlements' average rate for the month, or the nearest month it has."
   },
   imports: {
     description: "The value of goods the Philippines buys from the rest of the world each month, in pesos.",
     source: "IMF international trade in goods (ITG), from PSA \u00b7 imports of goods, cost, insurance and freight, US$ converted to pesos at the BIS monthly average rate, monthly.",
-    dollar: "PSA publishes trade in US dollars; the pesos shown are converted at each month's BIS average rate, and \u201cConvert to USD$\u201d converts back at that year's World Bank rate."
+    dollar: "PSA publishes trade in US dollars; the pesos shown are converted at each month's BIS average rate, and \u201cConvert to USD$\u201d converts back at that year's World Bank rate. Months after the last published year use the Bank for International Settlements' average rate for the month, or the nearest month it has."
   },
   trade_balance: {
     description: "Exports minus imports of goods each month. Below zero means the Philippines buys more from abroad than it sells.",
     source: "IMF international trade in goods (ITG), from PSA \u00b7 exports (free on board) less imports (cost, insurance and freight), US$ converted to pesos at the BIS monthly average rate, monthly.",
-    dollar: "PSA publishes trade in US dollars; the pesos shown are converted at each month's BIS average rate, and \u201cConvert to USD$\u201d converts back at that year's World Bank rate."
+    dollar: "PSA publishes trade in US dollars; the pesos shown are converted at each month's BIS average rate, and \u201cConvert to USD$\u201d converts back at that year's World Bank rate. Months after the last published year use the Bank for International Settlements' average rate for the month, or the nearest month it has."
   },
   debt_gdp: {
     description: "Everything government owes, across all levels of government, compared with the size of the economy.",
@@ -3382,7 +3382,7 @@ function rerenderBase(){
       if(c) notes.push(`${k.replace(/_/g, " ")} is published in ${c}, so it is shown as published, not in US dollars`);
     });
   }
-  if(TOGGLE_STATE.real) notes.push("GDP shown in real terms (chained volume / constant prices)");
+  if(TOGGLE_STATE.real) notes.push("GDP shown in real terms (chained volume / constant prices)" + (s.gdp_per_capita ? "; GDP per capita stays in current prices" + (TOGGLE_STATE.capita ? "" : " (turn on Per capita for real GDP per person)") : ""));
   // v1.9.122 per capita: the button is off where there is no population (Taiwan); the note names dropped years
   const capitaBtn = document.getElementById("toggleCapita");
   if(capitaBtn){

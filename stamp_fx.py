@@ -28,6 +28,7 @@ import json
 import os
 from datetime import datetime, timezone
 
+import fx_recent
 from check_data_freshness import DATA_FILES
 
 FX_KEYS = ("fx_to_usd", "fx_to_eur", "fx_eur_usd")
@@ -70,4 +71,5 @@ def _indented(path, base_dir):
 
 
 if __name__ == "__main__":
+    fx_recent.extend()   # v2.0.38: this year's months, before the pages are built
     stamp()

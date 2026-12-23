@@ -83,7 +83,7 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 <style>
 .led{display:inline-block; width:9px; height:9px; border-radius:50%;
   margin-right:9px; vertical-align:middle; position:relative; top:-3px;}
@@ -3004,7 +3004,7 @@ const INFO_CONTENT = {
     description: "The total value of everything Hungary produces in a year, at current prices, on a rolling four-quarter basis.",
     source: "Eurostat namq_10_gdp (CP_MNAC) \u00b7 current prices, forint, seasonally and calendar adjusted, quarterly, shown as a rolling four-quarter sum.",
     real: "\u201cAdjust for inflation\u201d swaps this to Hungary's real (chained-volume, inflation-adjusted) GDP series (Eurostat namq_10_gdp, CLV20_MNAC). This strips out the effect of price changes, so it shows genuine output growth rather than growth that's really just inflation.",
-    dollar: "\u201cConvert to USD$\u201d converts each historical point using that year's own average forint rate per US dollar (World Bank PA.NUS.FCRF, annual resolution, coarser than the monthly or daily matching on most other countries here, since no free monthly or daily US dollar series exists for the forint)."
+    dollar: "\u201cConvert to USD$\u201d converts each historical point using that year's own average forint rate per US dollar (World Bank PA.NUS.FCRF, annual average). Months after the last published year use the Bank for International Settlements' average rate for the month, or the nearest month it has."
   },
   gdp_real: {
     description: "GDP adjusted for inflation, shown in chained-volume terms, the same production, valued at constant prices, so changes reflect real output growth rather than price changes.",
@@ -3058,17 +3058,17 @@ const INFO_CONTENT = {
   exports: {
     description: "The value of goods Hungary sells to the rest of the world each month, in forint.",
     source: "Eurostat ext_st_27_2020msbec \u00b7 exports of goods, world partner, monthly, converted from euros at each month's ECB reference rate (EXR M.HUF.EUR.SP00.A).",
-    dollar: "Each point is converted at its own year's average forint rate per US dollar (World Bank PA.NUS.FCRF), see the GDP entry for detail."
+    dollar: "Each point is converted at its own year's average forint rate per US dollar (World Bank PA.NUS.FCRF), see the GDP entry for detail. Months after the last published year use the Bank for International Settlements' average rate for the month, or the nearest month it has."
   },
   imports: {
     description: "The value of goods Hungary buys from the rest of the world each month, in forint.",
     source: "Eurostat ext_st_27_2020msbec \u00b7 imports of goods, world partner, monthly, converted from euros at each month's ECB reference rate (EXR M.HUF.EUR.SP00.A).",
-    dollar: "Each point is converted at its own year's average forint rate per US dollar (World Bank PA.NUS.FCRF), see the GDP entry for detail."
+    dollar: "Each point is converted at its own year's average forint rate per US dollar (World Bank PA.NUS.FCRF), see the GDP entry for detail. Months after the last published year use the Bank for International Settlements' average rate for the month, or the nearest month it has."
   },
   trade_balance: {
     description: "Exports minus imports of goods each month. Hungary usually sells more goods abroad than it buys; the balance turned negative in 2022, when energy import prices surged.",
     source: "Eurostat ext_st_27_2020msbec \u00b7 goods trade, world partner, exports minus imports, monthly, not seasonally adjusted, converted from euros at each month's ECB reference rate.",
-    dollar: "Each point is converted at its own year's average forint rate per US dollar (World Bank PA.NUS.FCRF), see the GDP entry for detail."
+    dollar: "Each point is converted at its own year's average forint rate per US dollar (World Bank PA.NUS.FCRF), see the GDP entry for detail. Months after the last published year use the Bank for International Settlements' average rate for the month, or the nearest month it has."
   },
   debt_gdp: {
     description: "Everything Hungary's central government, local government and social security funds owe combined, compared with the size of the economy.",
@@ -3392,7 +3392,7 @@ function rerenderBase(){
       if(c) notes.push(`${k.replace(/_/g, " ")} is published in ${c}, so it is shown as published, not in US dollars`);
     });
   }
-  if(TOGGLE_STATE.real) notes.push("GDP shown in real terms (chained volume / constant prices)");
+  if(TOGGLE_STATE.real) notes.push("GDP shown in real terms (chained volume / constant prices)" + (s.gdp_per_capita ? "; GDP per capita stays in current prices" + (TOGGLE_STATE.capita ? "" : " (turn on Per capita for real GDP per person)") : ""));
   // v1.9.122 per capita: the button is off where there is no population (Taiwan); the note names dropped years
   const capitaBtn = document.getElementById("toggleCapita");
   if(capitaBtn){

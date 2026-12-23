@@ -36,6 +36,7 @@ from datetime import date, datetime, timedelta, timezone
 import requests
 
 import fx_config as C
+import fx_recent
 
 FRED_URL = ("https://api.stlouisfed.org/fred/series/observations"
             "?series_id={sid}&api_key={key}&file_type=json&observation_start=1971-01-01")
@@ -108,7 +109,8 @@ def build_pair(country, home, quote, u_daily, prev_data):
 
     if home in C.ANNUAL:
         fx = (prev_data or {}).get("fx_to_usd") or {}
-        hist = [(p, v) for p, v in (fx.get("history") or []) if v]
+        # v2.0.38: a carried-over block can hold this year's BIS months; the chart is the annual series
+        hist = [(p, v) for p, v in fx_recent.annual_history(fx.get("history")) if v]
         if not hist or fx.get("direction") != "divide" or not str(hist[-1][0]).isdigit():
             return None
         pts = []
