@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install requests beautifulsoup4 pypdf
+      - run: pip install requests beautifulsoup4 pypdf playwright
       - name: Init pipeline log
         run: echo "" > calendar_pipeline_log.txt
 
@@ -263,6 +263,15 @@ jobs:
         run: |
           echo ">>> RUNNING fetch_calendar_gh.py" >> calendar_pipeline_log.txt
           python fetch_calendar_gh.py 2>&1 | tee -a calendar_pipeline_log.txt
+
+      # v2.1.3: the release calendars countries give the IMF. Last of the readers, because it
+      # leaves out what the national calendars above already cover. Uses the runner's own Chrome.
+      - name: Run fetch_calendar_dsbb.py
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          echo ">>> RUNNING fetch_calendar_dsbb.py" >> calendar_pipeline_log.txt
+          python fetch_calendar_dsbb.py 2>&1 | tee -a calendar_pipeline_log.txt
 
       # v1.9.42: put back past events the fetchers dropped (they write only
       # upcoming ones), from the committed files. Never fails the run.
