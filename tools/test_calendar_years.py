@@ -53,6 +53,8 @@ us = ('<h4><a>2027 FOMC Meetings</a></h4><div><strong>January</strong></div><div
       '<div><strong>October</strong></div><div>26-27</div><h4><a>2026 FOMC Meetings</a></h4><div><strong>December</strong></div><div>8-9*</div>'
       '<p>Minutes: (Released December 30, 2026)</p><h4>2025 FOMC Meetings</h4><div><strong>Jan/Feb</strong></div><div>31-1</div>')
 check(US.parse_fomc(us), ["2025-02-01", "2026-12-09", "2027-01-27", "2027-03-17", "2027-10-27"], "FOMC, every year on the page")
+note = us.replace("<h4><a>2026 FOMC", "<p>The Committee also set a meeting for January 25-26, 2028.</p><h4><a>2026 FOMC")
+check(note != us and US.parse_fomc(note), US.parse_fomc(us), "FOMC, a note about a later year's meeting is not read as this year's")
 try:
     US.parse_fomc("<p>nothing here</p>")
     check("no error", "ValueError", "FOMC, an empty page is refused")

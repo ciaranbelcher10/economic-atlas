@@ -60,7 +60,8 @@ FOMC_URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
 FOMC_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 FOMC_HEAD_RE = re.compile(r"(20\d\d) FOMC Meetings")
 # "January 26-27", "March 16-17*", "Apr/May 30-1", "January/February 31-1"
-FOMC_ROW_RE = re.compile(r"\b([A-Z][a-z]{2,8})(?:/([A-Z][a-z]{2,8}))?\s+(\d{1,2})-(\d{1,2})\b\*?")
+# v2.1.1: not a date with its own year, such as a note about "January 25-26, 2028" in the 2027 list
+FOMC_ROW_RE = re.compile(r"\b([A-Z][a-z]{2,8})(?:/([A-Z][a-z]{2,8}))?\s+(\d{1,2})-(\d{1,2})\b(?!\s*,\s*20\d\d)\*?")
 
 
 def parse_fomc(page: str) -> list[str]:

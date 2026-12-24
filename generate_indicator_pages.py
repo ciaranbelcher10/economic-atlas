@@ -817,9 +817,9 @@ HEADER_HTML_BASE = """<script>(function(){
  <a href="../cyprus">Cyprus</a>
  <a href="../czechia">Czechia</a>
  <a href="../estonia">Estonia</a>
- <a href="../eurozone">Eurozone</a>
  </div>
  <div class="dcol dcont">
+ <a href="../eurozone">Eurozone</a>
  <a href="../finland">Finland</a>
  <a href="../france">France</a>
  <a href="../germany">Germany</a>
@@ -828,24 +828,24 @@ HEADER_HTML_BASE = """<script>(function(){
  <a href="../iceland">Iceland</a>
  <a href="../ireland">Ireland</a>
  <a href="../italy">Italy</a>
+ </div>
+ <div class="dcol dcont">
  <a href="../latvia">Latvia</a>
  <a href="../lithuania">Lithuania</a>
  <a href="../luxembourg">Luxembourg</a>
- </div>
- <div class="dcol dcont">
  <a href="../malta">Malta</a>
  <a href="../netherlands">Netherlands</a>
  <a href="../north-macedonia">North Macedonia</a>
  <a href="../poland">Poland</a>
  <a href="../portugal">Portugal</a>
  <a href="../romania">Romania</a>
+ </div>
+ <div class="dcol dcont">
  <a href="../russia">Russia</a>
  <a href="../serbia">Serbia</a>
  <a href="../slovakia">Slovakia</a>
  <a href="../slovenia">Slovenia</a>
  <a href="../spain">Spain</a>
- </div>
- <div class="dcol dcont">
  <a href="../switzerland">Switzerland</a>
  <a href="../turkey">Turkey</a>
  <a href="../uk">UK</a>
@@ -863,9 +863,9 @@ HEADER_HTML_BASE = """<script>(function(){
  <a href="../indonesia">Indonesia</a>
  <a href="../japan">Japan</a>
  <a href="../kazakhstan">Kazakhstan</a>
+ <a href="../malaysia">Malaysia</a>
  </div>
  <div class="dcol dcont">
- <a href="../malaysia">Malaysia</a>
  <a href="../mongolia">Mongolia</a>
  <a href="../nepal">Nepal</a>
  <a href="../pakistan">Pakistan</a>
@@ -876,11 +876,9 @@ HEADER_HTML_BASE = """<script>(function(){
  <a href="../taiwan">Taiwan</a>
  <a href="../thailand">Thailand</a>
  <a href="../uzbekistan">Uzbekistan</a>
- </div>
- <div class="dcol dcont">
  <a href="../vietnam">Vietnam</a>
  </div>
- <div class="dcol">
+ <div class="dcol dlow">
  <p class="dhead">Africa</p>
  <a href="../algeria">Algeria</a>
  <a href="../angola">Angola</a>
@@ -889,6 +887,8 @@ HEADER_HTML_BASE = """<script>(function(){
  <a href="../ethiopia">Ethiopia</a>
  <a href="../ghana">Ghana</a>
  <a href="../kenya">Kenya</a>
+ </div>
+ <div class="dcol dcont dlow">
  <a href="../morocco">Morocco</a>
  <a href="../nigeria">Nigeria</a>
  <a href="../southafrica">South Africa</a>
@@ -897,7 +897,7 @@ HEADER_HTML_BASE = """<script>(function(){
  <a href="../uganda">Uganda</a>
  <a href="../zambia">Zambia</a>
  </div>
- <div class="dcol">
+ <div class="dcol dlow">
  <p class="dhead">Middle East</p>
  <a href="../bahrain">Bahrain</a>
  <a href="../israel">Israel</a>
@@ -908,7 +908,7 @@ HEADER_HTML_BASE = """<script>(function(){
  <a href="../saudiarabia">Saudi Arabia</a>
  <a href="../uae">United Arab Emirates</a>
  </div>
- <div class="dcol">
+ <div class="dcol dlow">
  <p class="dhead">North America</p>
  <a href="../canada">Canada</a>
  <a href="../costa-rica">Costa Rica</a>
@@ -919,7 +919,7 @@ HEADER_HTML_BASE = """<script>(function(){
  <a href="../mexico">Mexico</a>
  <a href="../us">U.S.</a>
  </div>
- <div class="dcol">
+ <div class="dcol dlow">
  <p class="dhead">South America</p>
  <a href="../argentina">Argentina</a>
  <a href="../brazil">Brazil</a>
@@ -929,13 +929,13 @@ HEADER_HTML_BASE = """<script>(function(){
  <a href="../peru">Peru</a>
  <a href="../uruguay">Uruguay</a>
  </div>
- <div class="dcol">
+ <div class="dcol dend">
  <p class="dhead">Scandinavia</p>
  <a href="../denmark">Denmark</a>
  <a href="../norway">Norway</a>
  <a href="../sweden">Sweden</a>
  </div>
- <div class="dcol">
+ <div class="dcol dend">
  <p class="dhead">Oceania</p>
  <a href="../australia">Australia</a>
  <a href="../newzealand">New Zealand</a>
@@ -1464,7 +1464,7 @@ def head_html(title, desc, canonical, og_image, jsonld, extra_css=""):
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../style.css?v=68">
+<link rel="stylesheet" href="../style.css?v=69">
 <link rel="stylesheet" href="../mobile.css?v=57">
 <link rel="stylesheet" href="../indicator.css?v={KIT_VERSION}">
 <script type="application/ld+json">

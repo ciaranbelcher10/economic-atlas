@@ -1,10 +1,13 @@
 """Lay out the Country Breakdowns nav (v1.7.38; restores the v1.7.20 Europe split).
 
-Europe keeps one alphabetical list (Eurozone included): the first FIRST links
-sit under the heading, the rest flow into headless continuation columns of
-CONT links each, so Europe can grow past 21 countries without a new rule.
-Scandinavia keeps its own column. Every region column is ordered by how many
-countries it holds, largest first; ties keep their order.
+v2.1.1: two rows of six columns, so 100 economies fit on one screen. The first
+row is Europe (four columns) and Asia (two); the second is Africa (two), the
+other regions (one each) and the smallest two stacked in the last column. A
+region's countries are shared evenly between its columns (COLUMNS), so every
+list stays alphabetical, stays together and can grow without a new rule.
+Scandinavia keeps its own list. Regions are ordered by how many countries they
+hold, largest first; ties keep their order. style.css places the columns:
+dlow = second row, dend = stacked in the last column.
 
 Undoes the v1.7.37 sub-region columns if it finds them. Works on raw text in
 every page and in generate_indicator_pages.py ("../" prefix); idempotent.
@@ -22,10 +25,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FIRST, CONT = 10, 11          # links under the Europe heading; links per headless continuation column
-# v1.7.57: regions laid out over two or more columns, as Europe is:
-# region -> (links under its heading, links per headless continuation column).
-SPLIT = {"Europe": (FIRST, CONT), "Asia": (FIRST, CONT)}  # v1.7.58: Asia uses Europe's numbers
+COLUMNS = {"Europe": 4, "Asia": 2, "Africa": 2}   # columns per region; the others take one
+WIDTH = 6                                         # columns per row
+STACKED = 2                                       # the smallest regions, stacked in the last column
 SCANDINAVIA = {"denmark", "norway", "sweden"}
 SUBREGION_HEADS = {"Western Europe", "Southern Europe", "Northern Europe", "Central & Eastern Europe"}  # v1.7.37 layout, folded back
 # v1.7.57: [a-z-]+ (was [a-z]+). The hyphenated hong-kong slug stopped the
@@ -34,7 +36,7 @@ SUBREGION_HEADS = {"Western Europe", "Southern Europe", "Northern Europe", "Cent
 LINK = r' <a href="(?:\.\./)?([a-z-]+)"[^>]*>([^<]+)</a>\n'
 PANEL = '<div class="dropdown-panel" id="macroPanel">\n'
 OVERVIEW = re.compile(r' <div class="doverview">\n((?:' + LINK + r')+) </div>\n')
-COLUMN = re.compile(r' <div class="dcol(?: dcont)?">\n(?: <p class="dhead">([^<]+)</p>\n)?((?:' + LINK + r')*) </div>\n')
+COLUMN = re.compile(r' <div class="dcol(?: d(?:cont|low|end))*">\n(?: <p class="dhead">([^<]+)</p>\n)?((?:' + LINK + r')*) </div>\n')
 
 
 def _links(block):
@@ -88,17 +90,15 @@ def layout(text, split_europe=True):
     # Regions with more countries come first (Europe leads); ties keep their current order.
     groups = [g for _, g in sorted(enumerate(groups), key=lambda ig: (-len(ig[1][1]), ig[0]))]
     out = " <div class=\"doverview\">\n" + "".join(l[0] for l in over) + " </div>\n"
-    for head, links in groups:
-        h = f' <p class="dhead">{html.escape(head, quote=False)}</p>\n'
-        if head in SPLIT and split_europe and len(links) > SPLIT[head][0]:
-            first, cont = SPLIT[head]
-            out += ' <div class="dcol">\n' + h + "".join(l[0] for l in links[:first]) + " </div>\n"
-            rest = links[first:]
-            while rest:
-                out += ' <div class="dcol dcont">\n' + "".join(l[0] for l in rest[:cont]) + " </div>\n"
-                rest = rest[cont:]
-        else:
-            out += ' <div class="dcol">\n' + h + "".join(l[0] for l in links) + " </div>\n"
+    used = 0                                        # columns placed so far
+    for k, (head, links) in enumerate(groups):
+        cols = COLUMNS.get(head, 1) if split_europe else 1
+        size = max(1, -(-len(links) // cols))
+        place = " dend" if k >= len(groups) - STACKED else " dlow" if used >= WIDTH else ""
+        used += cols
+        for c in range(0, max(1, len(links)), size):
+            h = f' <p class="dhead">{html.escape(head, quote=False)}</p>\n' if c == 0 else ""
+            out += f' <div class="dcol{" dcont" if c else ""}{place}">\n' + h + "".join(l[0] for l in links[c:c + size]) + " </div>\n"
     return text[:o.start()] + out + text[pos:]
 
 
