@@ -1476,7 +1476,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../indicator-kit.js?v=19"></script>
 <script src="../ppp.js?v=1"></script>
-<script src="../percapita.js?v=7"></script>
+<script src="../percapita.js?v=6"></script>
 <script>EATLAS_IND.initIndicator({"key": "gdp_real", "country": "Vietnam", "unit": "VNDm", "freq": "years", "upIsGood": true, "chart": "line", "annualise": true, "gdpRaw": false, "dataUrl": "../data-vn.json", "points": [["1984", 530956366.5], ["1985", 551163799.5], ["1986", 566537364.9], ["1987", 586839059.3], ["1988", 616973313.5], ["1989", 662410392.7], ["1990", 696199404.6], ["1991", 737698764.5], ["1992", 801480549.8], ["1993", 866181915.9], ["1994", 942743570.5], ["1995", 1032685833.9], ["1996", 1129138871.5], ["1997", 1221187222.4], ["1998", 1291582015.9], ["1999", 1353236805.6], ["2000", 1445085269.3], ["2001", 1534577858.3], ["2002", 1631575777.7], ["2003", 1744139226.5], ["2004", 1875584720.2], ["2005", 2017139745.4], ["2006", 2157894845.3], ["2007", 2311742055.1], ["2008", 2442627601.2], ["2009", 2574478136.4], ["2010", 2739843170.0], ["2011", 2915553940.0], ["2012", 3076041910.0], ["2013", 3246870230.0], ["2014", 3455392130.0], ["2015", 3696825710.0], ["2016", 3944143680.0], ["2017", 4217874760.0], ["2018", 4532739400.0], ["2019", 4866315600.0], ["2020", 5005755650.0], ["2021", 5133589060.0], ["2022", 5571869247.2], ["2023", 5849273650.0], ["2024", 6261036308.6], ["2025", 6763098165.8]], "realPoints": null, "realUnit": null, "realKey": null, "realAnchor": null, "fx": null, "population": [["1960", 32531933], ["1961", 33409059], ["1962", 34288560], ["1963", 35249101], ["1964", 36201563], ["1965", 37129656], ["1966", 38024836], ["1967", 38895080], ["1968", 39734609], ["1969", 40582096], ["1970", 41475230], ["1971", 42449276], ["1972", 43429168], ["1973", 44409861], ["1974", 45413537], ["1975", 46482903], ["1976", 47684931], ["1977", 48954872], ["1978", 50249552], ["1979", 51378211], ["1980", 52490101], ["1981", 53738141], ["1982", 55011289], ["1983", 56337921], ["1984", 57706067], ["1985", 59060622], ["1986", 60347048], ["1987", 61584651], ["1988", 62843228], ["1989", 64147348], ["1990", 65504552], ["1991", 66891775], ["1992", 68260337], ["1993", 69586384], ["1994", 70854391], ["1995", 72049940], ["1996", 73156447], ["1997", 74226889], ["1998", 75299660], ["1999", 76287452], ["2000", 77154011], ["2001", 77969361], ["2002", 78772224], ["2003", 79563777], ["2004", 80338971], ["2005", 81088313], ["2006", 82167897], ["2007", 83633375], ["2008", 85175788], ["2009", 86460018], ["2010", 87455152], ["2011", 88468314], ["2012", 89510356], ["2013", 90573104], ["2014", 91679578], ["2015", 92823254], ["2016", 94000117], ["2017", 95176977], ["2018", 96237319], ["2019", 97173776], ["2020", 98079191], ["2021", 98935098], ["2022", 99680655], ["2023", 100352192], ["2024", 100987686], ["2025", 101598527]], "ppp": [["2010", 5813.188787], ["2011", 6915.335449], ["2012", 7137.066819], ["2013", 7308.346419], ["2014", 7379.996148], ["2015", 7290.148804], ["2016", 7163.831148], ["2017", 7211.599609], ["2018", 7275.826172], ["2019", 7191.188477], ["2020", 7064.953613], ["2021", 7120.01123], ["2022", 6942.552216], ["2023", 6839.771142], ["2024", 6954.97823], ["2025", 6990.870705]], "pppRealAnchor": {"year": "2025", "deflator": 1.899658}, "title": "Vietnam Real GDP", "srcNote": "World Bank NY.GDP.MKTP.KN · GDP at constant prices, dong million, annual."});</script>
 <script>
 (function(){
@@ -1733,12 +1733,18 @@
   function czTrimAxisZeros(str){
     return str.replace(/(\.\d*[1-9])0+(?!\d)|\.0+(?!\d)/g, function(m, keep){ return keep || ""; });
   }
+  // v2.1.2: labels that differ and say their own value (EA_axisTick, percapita.js)
   function czAxisTickLabel(v, allTicks, fmtY){
-    var raw = Math.round(v * 100) / 100;
+    if(!allTicks.eaBase && typeof window !== "undefined" && window.EA_axisTick && allTicks.indexOf(v) >= 0){
+      var base = allTicks.slice(); base.eaBase = true;   // the plain label, for EA_axisTick to refine
+      var one = function(x){ return czAxisTickLabel(x, base, fmtY); };
+      return czTrimAxisZeros(EA_axisTick(one, v, allTicks.indexOf(v), allTicks.map(function(x){ return {value: x}; })));
+    }
+    var top = Math.max.apply(null, allTicks.map(Math.abs)), raw = Math.abs(v) < top * 1e-9 ? 0 : +v.toPrecision(12);
     if(raw !== 0) return czTrimAxisZeros(fmtY(raw));
     var refVal = allTicks.reduce(function(best, t){ return Math.abs(t) > Math.abs(best) ? t : best; }, allTicks[0]);
     if(refVal === 0) return czTrimAxisZeros(fmtY(0));
-    var refLabel = fmtY(Math.round(refVal * 100) / 100);
+    var refLabel = fmtY(+refVal.toPrecision(12));
     return czTrimAxisZeros(refLabel.replace(/[\d.,]+/, function(numStr){
       var decMatch = numStr.match(/\.(\d+)/);
       return decMatch ? "0." + "0".repeat(decMatch[1].length) : "0";

@@ -1475,7 +1475,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../indicator-kit.js?v=19"></script>
 <script src="../ppp.js?v=1"></script>
-<script src="../percapita.js?v=7"></script>
+<script src="../percapita.js?v=6"></script>
 <script>EATLAS_IND.initIndicator({"key": "gdp_real", "country": "Georgia", "unit": "GELm", "freq": "years", "upIsGood": true, "chart": "line", "annualise": true, "gdpRaw": false, "dataUrl": "../data-ge.json", "points": [["1996", 14324.0], ["1997", 15831.0], ["1998", 16322.0], ["1999", 16790.0], ["2000", 17099.0], ["2001", 17921.0], ["2002", 18902.0], ["2003", 20992.0], ["2004", 22208.0], ["2005", 24338.0], ["2006", 26631.0], ["2007", 29980.0], ["2008", 30706.0], ["2009", 29585.0], ["2010", 31433.0], ["2011", 33927.0], ["2012", 36159.0], ["2013", 38015.0], ["2014", 39570.0], ["2015", 40896.0], ["2016", 42307.0], ["2017", 44490.0], ["2018", 47187.0], ["2019", 49726.0], ["2020", 46598.0], ["2021", 51558.0], ["2022", 57208.0], ["2023", 61688.6], ["2024", 67660.0], ["2025", 73370.1]], "realPoints": null, "realUnit": null, "realKey": null, "realAnchor": null, "fx": null, "population": [["1960", 3645600], ["1961", 3703600], ["1962", 3760300], ["1963", 3816100], ["1964", 3870300], ["1965", 3921600], ["1966", 3966700], ["1967", 4005800], ["1968", 4042300], ["1969", 4080300], ["1970", 4119900], ["1971", 4163000], ["1972", 4205300], ["1973", 4242500], ["1974", 4279500], ["1975", 4311200], ["1976", 4342400], ["1977", 4372100], ["1978", 4397700], ["1979", 4430200], ["1980", 4467700], ["1981", 4504500], ["1982", 4542800], ["1983", 4582900], ["1984", 4622200], ["1985", 4662900], ["1986", 4704500], ["1987", 4743500], ["1988", 4790700], ["1989", 4803300], ["1990", 4802000], ["1991", 4835900], ["1992", 4873500], ["1993", 4911100], ["1994", 4836076], ["1995", 4657722], ["1996", 4491699], ["1997", 4349913], ["1998", 4243607], ["1999", 4157192], ["2000", 4077131], ["2001", 4014373], ["2002", 3978515], ["2003", 3951736], ["2004", 3927340], ["2005", 3902469], ["2006", 3880347], ["2007", 3860158], ["2008", 3848449], ["2009", 3814419], ["2010", 3786695], ["2011", 3756441], ["2012", 3728874], ["2013", 3717668], ["2014", 3719414], ["2015", 3728427], ["2016", 3742157], ["2017", 3752644], ["2018", 3759970], ["2019", 3767217], ["2020", 3777921], ["2021", 3772960], ["2022", 3801562], ["2023", 3868779], ["2024", 3912672], ["2025", 3935766]], "ppp": [["1996", 0.387938], ["1997", 0.406283], ["1998", 0.429652], ["1999", 0.464874], ["2000", 0.475843], ["2001", 0.490375], ["2002", 0.511452], ["2003", 0.518733], ["2004", 0.547752], ["2005", 0.573243], ["2006", 0.603069], ["2007", 0.642751], ["2008", 0.69109], ["2009", 0.672184], ["2010", 0.758469], ["2011", 0.811295], ["2012", 0.743674], ["2013", 0.725892], ["2014", 0.724576], ["2015", 0.755844], ["2016", 0.75056], ["2017", 0.808302], ["2018", 0.810541], ["2019", 0.797049], ["2020", 0.796508], ["2021", 0.865621], ["2022", 0.873888], ["2023", 0.86755], ["2024", 0.887666], ["2025", 0.928067]], "pppRealAnchor": {"year": "2025", "deflator": 1.477688}, "title": "Georgia Real GDP", "srcNote": "World Bank NY.GDP.MKTP.KN · GDP at constant prices, lari million, annual, from 1996."});</script>
 <script>
 (function(){
@@ -1732,12 +1732,18 @@
   function czTrimAxisZeros(str){
     return str.replace(/(\.\d*[1-9])0+(?!\d)|\.0+(?!\d)/g, function(m, keep){ return keep || ""; });
   }
+  // v2.1.2: labels that differ and say their own value (EA_axisTick, percapita.js)
   function czAxisTickLabel(v, allTicks, fmtY){
-    var raw = Math.round(v * 100) / 100;
+    if(!allTicks.eaBase && typeof window !== "undefined" && window.EA_axisTick && allTicks.indexOf(v) >= 0){
+      var base = allTicks.slice(); base.eaBase = true;   // the plain label, for EA_axisTick to refine
+      var one = function(x){ return czAxisTickLabel(x, base, fmtY); };
+      return czTrimAxisZeros(EA_axisTick(one, v, allTicks.indexOf(v), allTicks.map(function(x){ return {value: x}; })));
+    }
+    var top = Math.max.apply(null, allTicks.map(Math.abs)), raw = Math.abs(v) < top * 1e-9 ? 0 : +v.toPrecision(12);
     if(raw !== 0) return czTrimAxisZeros(fmtY(raw));
     var refVal = allTicks.reduce(function(best, t){ return Math.abs(t) > Math.abs(best) ? t : best; }, allTicks[0]);
     if(refVal === 0) return czTrimAxisZeros(fmtY(0));
-    var refLabel = fmtY(Math.round(refVal * 100) / 100);
+    var refLabel = fmtY(+refVal.toPrecision(12));
     return czTrimAxisZeros(refLabel.replace(/[\d.,]+/, function(numStr){
       var decMatch = numStr.match(/\.(\d+)/);
       return decMatch ? "0." + "0".repeat(decMatch[1].length) : "0";

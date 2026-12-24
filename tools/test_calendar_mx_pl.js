@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* v1.9.49: Mexico and Poland off the calendar (no readable source yet), shown under
- * "Not on the calendar yet", and a saved list that still names them is cleaned on load.
+/* v2.1.3: Mexico and Poland are back on the calendar (IMF release calendars; off since v1.9.49). India is
+ * still under "Not on the calendar yet", and a saved list that names it is cleaned on load.
  * Run: NODE_PATH=/tmp/node_modules node tools/test_calendar_mx_pl.js */
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "..");
@@ -36,9 +36,10 @@ async function boot(seed){
   const names = [...doc.querySelectorAll("#ctpCountries .nm")].map(n => n.textContent);
   const notYet = $("#ctpNotYet").textContent;
   for(const c of ["Mexico", "Poland"]){
-    ok(!names.includes(c), `${c} is not listed as trackable`);
-    ok(new RegExp(c).test(notYet), `${c} is named under Not on the calendar yet`);
+    ok(names.includes(c), `${c} is listed as trackable`);
+    ok(!new RegExp(c).test(notYet), `${c} is no longer named under Not on the calendar yet`);
   }
+  ok(!names.includes("India") && /India/.test(notYet), "India is named under Not on the calendar yet");
   ok(names.includes("Denmark") && names.includes("Germany") && names.includes("Canada"), "other countries still trackable");
   const total = +$("#ctpCount").textContent.split(" of ")[1];
   ok(total === names.length, `count matches the list (${total})`);
@@ -49,9 +50,9 @@ async function boot(seed){
     return { count: d.querySelector("#ctpCount").textContent,
              ticked: [...d.querySelectorAll("#ctpCountries input:checked")].map(i => i.dataset.country) };
   };
-  let r = await picked({ [KEY]: JSON.stringify(["Mexico", "Poland", "Canada"]) });
-  ok(r.count === `1 of ${total}` && JSON.stringify(r.ticked) === '["Canada"]', "a saved list loses Mexico and Poland, keeps Canada: " + JSON.stringify(r));
-  r = await picked({ [KEY]: JSON.stringify(["Mexico", "Poland"]) });
+  let r = await picked({ [KEY]: JSON.stringify(["India", "Canada"]) });
+  ok(r.count === `1 of ${total}` && JSON.stringify(r.ticked) === '["Canada"]', "a saved list loses India, keeps Canada: " + JSON.stringify(r));
+  r = await picked({ [KEY]: JSON.stringify(["India"]) });
   ok(r.count === `${total} of ${total}`, "a saved list of only removed countries falls back to all: " + r.count);
   console.log(`test_calendar_mx_pl: ${checks} checks, ${failures} failures`);
   process.exit(failures ? 1 : 0);

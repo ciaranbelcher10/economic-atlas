@@ -43,6 +43,7 @@ silently left as a surprise gap.
 
 from __future__ import annotations
 
+import glob
 import json
 import os
 import re
@@ -60,26 +61,10 @@ ALERT_FROM = "alerts@theeconomicatlas.com"
 
 ALERT_WINDOW_DAYS = 7  # how far ahead counts as "coming up"
 
-# Every data-calendar-*.json file a fetch script can produce. Missing
-# files (a script that errored before writing, e.g. Poland/Morocco/
-# Israel on a bad day) are skipped, not treated as a hard failure --
-# same continue-on-error spirit as the fetch workflow itself.
-ALL_CALENDAR_FILES = [
-    "data-calendar-us.json", "data-calendar-uk.json", "data-calendar-ez.json",
-    "data-calendar-jp.json", "data-calendar-jp-stats.json", "data-calendar-ca.json",
-    "data-calendar-ca-stats.json", "data-calendar-au.json", "data-calendar-se.json",
-    "data-calendar-no.json", "data-calendar-pl.json", "data-calendar-il.json",
-    "data-calendar-cl.json", "data-calendar-ma.json", "data-calendar-id.json",
-    "data-calendar-br.json", "data-calendar-tr.json",
-    "data-calendar-cn.json", "data-calendar-my.json", "data-calendar-nz.json",
-    "data-calendar-cz.json", "data-calendar-hu.json",
-    "data-calendar-is.json", "data-calendar-hk.json", "data-calendar-vn.json", "data-calendar-ng.json",
-    "data-calendar-tw.json",
-    # Not created by any fetch script yet -- see module docstring's "DATA
-    # GAP" section. Included here so it starts working the moment that
-    # export exists, without needing this script touched again.
-    "data-calendar-manual.json",
-]
+# Every calendar file in the checkout. v2.1.3: found by name instead of typed in, because the list
+# had fallen behind and left out twelve readers (Australia's was in it, Switzerland's was not).
+# data-calendar-manual.json is written by export_manual_calendar_events.py just before this runs.
+ALL_CALENDAR_FILES = sorted(glob.glob("data-calendar-*.json"))
 
 # Same normalisation calendar.html does client-side -- keeps "fomc" and
 # "rate_decision" (and similarly-named aliases from other scripts)

@@ -1475,7 +1475,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../indicator-kit.js?v=19"></script>
 <script src="../ppp.js?v=1"></script>
-<script src="../percapita.js?v=7"></script>
+<script src="../percapita.js?v=6"></script>
 <script>EATLAS_IND.initIndicator({"key": "gdp_real", "country": "Angola", "unit": "AOAm", "freq": "years", "upIsGood": true, "chart": "line", "annualise": true, "gdpRaw": false, "dataUrl": "../data-ao.json", "points": [["2000", 5423526.3], ["2001", 5651639.7], ["2002", 6423975.2], ["2003", 6647999.3], ["2004", 7407191.7], ["2005", 8455663.2], ["2006", 9456967.4], ["2007", 10686627.5], ["2008", 11839355.1], ["2009", 12075620.0], ["2010", 12714863.0], ["2011", 13171818.5], ["2012", 14291834.5], ["2013", 14989713.5], ["2014", 15687593.1], ["2015", 15807317.3], ["2016", 15770474.1], ["2017", 15744501.9], ["2018", 15664724.9], ["2019", 15499425.4], ["2020", 14682064.6], ["2021", 14842184.8], ["2022", 15370194.3], ["2023", 15573106.4], ["2024", 16344392.3], ["2025", 16856549.6]], "realPoints": null, "realUnit": null, "realKey": null, "realAnchor": null, "fx": null, "population": [["1960", 5231654], ["1961", 5301583], ["1962", 5354310], ["1963", 5408320], ["1964", 5464187], ["1965", 5521981], ["1966", 5581386], ["1967", 5641807], ["1968", 5702699], ["1969", 5763685], ["1970", 5852788], ["1971", 5991102], ["1972", 6174262], ["1973", 6388528], ["1974", 6613367], ["1975", 6842947], ["1976", 7074664], ["1977", 7317829], ["1978", 7576734], ["1979", 7847207], ["1980", 8133872], ["1981", 8435607], ["1982", 8751648], ["1983", 9082983], ["1984", 9425917], ["1985", 9779120], ["1986", 10139450], ["1987", 10497858], ["1988", 10861291], ["1989", 11238562], ["1990", 11626360], ["1991", 12023529], ["1992", 12423712], ["1993", 12827135], ["1994", 13249764], ["1995", 13699778], ["1996", 14170973], ["1997", 14660413], ["1998", 15159370], ["1999", 15667235], ["2000", 16194869], ["2001", 16747208], ["2002", 17327699], ["2003", 17943712], ["2004", 18600423], ["2005", 19291161], ["2006", 20015279], ["2007", 20778561], ["2008", 21578655], ["2009", 22414773], ["2010", 23294825], ["2011", 24218352], ["2012", 25177394], ["2013", 26165620], ["2014", 27160769], ["2015", 28157798], ["2016", 29183070], ["2017", 30234839], ["2018", 31297155], ["2019", 32375632], ["2020", 33451132], ["2021", 34532429], ["2022", 35635029], ["2023", 36749906], ["2024", 37885849], ["2025", 39040039]], "ppp": [["2002", 10.253844], ["2003", 19.568384], ["2004", 25.417273], ["2005", 34.536004], ["2006", 39.136137], ["2007", 40.075493], ["2008", 46.956399], ["2009", 40.008357], ["2010", 50.860966], ["2011", 64.605751], ["2012", 66.017186], ["2013", 66.695573], ["2014", 66.001876], ["2015", 69.585904], ["2016", 82.863327], ["2017", 95.837242], ["2018", 111.441811], ["2019", 124.439606], ["2020", 146.909134], ["2021", 174.090515], ["2022", 191.896161], ["2023", 220.826284], ["2024", 275.541334], ["2025", 320.584395]], "pppRealAnchor": {"year": "2025", "deflator": 7.611405}, "title": "Angola Real GDP", "srcNote": "World Bank NY.GDP.MKTP.KN · GDP at constant prices, kwanza million, annual, from 2000."});</script>
 <script>
 (function(){
@@ -1732,12 +1732,18 @@
   function czTrimAxisZeros(str){
     return str.replace(/(\.\d*[1-9])0+(?!\d)|\.0+(?!\d)/g, function(m, keep){ return keep || ""; });
   }
+  // v2.1.2: labels that differ and say their own value (EA_axisTick, percapita.js)
   function czAxisTickLabel(v, allTicks, fmtY){
-    var raw = Math.round(v * 100) / 100;
+    if(!allTicks.eaBase && typeof window !== "undefined" && window.EA_axisTick && allTicks.indexOf(v) >= 0){
+      var base = allTicks.slice(); base.eaBase = true;   // the plain label, for EA_axisTick to refine
+      var one = function(x){ return czAxisTickLabel(x, base, fmtY); };
+      return czTrimAxisZeros(EA_axisTick(one, v, allTicks.indexOf(v), allTicks.map(function(x){ return {value: x}; })));
+    }
+    var top = Math.max.apply(null, allTicks.map(Math.abs)), raw = Math.abs(v) < top * 1e-9 ? 0 : +v.toPrecision(12);
     if(raw !== 0) return czTrimAxisZeros(fmtY(raw));
     var refVal = allTicks.reduce(function(best, t){ return Math.abs(t) > Math.abs(best) ? t : best; }, allTicks[0]);
     if(refVal === 0) return czTrimAxisZeros(fmtY(0));
-    var refLabel = fmtY(Math.round(refVal * 100) / 100);
+    var refLabel = fmtY(+refVal.toPrecision(12));
     return czTrimAxisZeros(refLabel.replace(/[\d.,]+/, function(numStr){
       var decMatch = numStr.match(/\.(\d+)/);
       return decMatch ? "0." + "0".repeat(decMatch[1].length) : "0";

@@ -185,6 +185,13 @@ def audit(code: str) -> None:
         by = dict(s["gdp_real"])
         recompute = all(abs(v - round((by[p] / by[F.back(p, 4)] - 1) * 100, 1)) < 0.05 for p, v in yoy.items())
         check(recompute, "gdp_growth_yoy recomputes from gdp_real")
+    elif getattr(cfg, "gdp_yoy", None):   # v2.1.3: a published quarterly rate beside annual real GDP
+        mine = {}
+        for p, v in s["gdp_growth_yoy"]:
+            mine.setdefault(p[:4], []).append(v)
+        pairs = [(y, sum(v) / 4, min((weo_g[y], g.get(y, weo_g[y])), key=lambda o: abs(sum(v) / 4 - o))) for y, v in mine.items() if len(v) == 4 and y in weo_g]
+        worst = max(pairs, key=lambda t: abs(t[1] - t[2]))
+        check(abs(worst[1] - worst[2]) <= 1.0, f"quarterly growth, year average vs WEO or World Bank, {len(pairs)} years, worst {(worst[0], round(worst[1], 1), round(worst[2], 1))}")
     # 4. trade
     if "exports" in s:
         fx = dict(data["fx_to_usd"]["history"])

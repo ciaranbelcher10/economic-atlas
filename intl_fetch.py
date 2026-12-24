@@ -9,24 +9,27 @@ economy gets the same guards:
   more than JUMP_FACTOR; every rate is checked against a plausible band;
 - IMF World Economic Outlook years are actuals only (imf_weo), and an
   unemployment series is shown only if its last actual year is recent;
-- no national-office or central-bank host is ever called: IMF, BIS and the
-  World Bank only (tools/test_intl_fetch.py checks every fetch_<cc>.py).
+- no national-office or central-bank host is ever called: IMF, BIS, the World
+  Bank and Eurostat only (tools/test_intl_fetch.py checks every fetch_<cc>.py).
 
 Sources, by key:
 - cpi / cpi_mom: IMF CPI dataflow, all items, the rates as published; or,
   where the IMF's monthly series is not current, the World Bank's annual
   inflation (FP.CPI.TOTL.ZG), and then no cpi_mom.
+  Serbia (v2.1.3): Eurostat's monthly HICP, the harmonised index (prc_hicp_minr).
 - policy_rate: BIS central bank policy rates (WS_CBPOL, extended with BIS's
   daily series) or IMF MFS_IR MFS166 (monetary policy-related rate).
 - gdp_real: IMF quarterly national accounts (QNEA), volume, in the stated
   adjustment, with gdp_growth_yoy (change on the same quarter a year
   earlier, whatever the adjustment); otherwise World Bank NY.GDP.MKTP.KN, annual.
+  North Macedonia (v2.1.3): annual, plus Eurostat's published quarterly growth rate (namq_10_gdp).
 - exports / imports / trade_balance: IMF international trade in goods (ITG),
   US$, converted to local currency at the BIS monthly average rate.
 - gdp_level, gdp_growth, current_account, fdi, fx_to_usd: World Bank; where
   the World Bank's GDP series breaks (Uzbekistan from 2017), gdp_level,
   gdp_real and gdp_growth come from the IMF WEO instead (gdp="weo").
-- unemployment: IMF WEO LUR, or the World Bank's ILO modelled estimate.
+- unemployment: IMF WEO LUR, or the World Bank's ILO modelled estimate; Eurostat's
+  Labour Force Survey rate, monthly (une_rt_m) or quarterly (une_rt_q), where it has one (v2.1.3).
 - debt_gdp, deficit: IMF WEO, actual years.
 """
 from __future__ import annotations
@@ -39,6 +42,8 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
+import time
+
 import requests
 
 import bis_daily
@@ -48,6 +53,7 @@ import series_guard
 UA = {"User-Agent": "economic-atlas/0.1 (+https://theeconomicatlas.com)"}
 IMF = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/"
 BIS = "https://stats.bis.org/api/v2/data/dataflow/BIS/"
+EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
 WB_URL = "https://api.worldbank.org/v2/country/{iso3}/indicator/{code}?format=json&per_page=200"
 MONTHLY_MAX_AGE = 120
 TRADE_MAX_AGE = 200
@@ -66,12 +72,13 @@ class Config:
     cur: str                       # "UAH"
     cur_word: str                  # "hryvnias" (labels: "converted to hryvnias")
     out: str                       # "data-ua.json"
-    cpi: str = "imf"               # "imf" monthly, "wb" annual or "weo" annual (v2.0.31, Sri Lanka)
+    cpi: str = "imf"               # "imf" monthly, "wb" annual, "weo" annual (v2.0.31, Sri Lanka) or "hicp" monthly (v2.1.3, Serbia)
     policy: tuple | None = None    # ("bis"|"mfs", start "YYYY-MM", "label", max_pct)
     qnea: tuple | None = None      # ("SA"|"NSA", start "YYYY-Qn") or None -> World Bank annual
     trade: tuple | None = None     # (exports valuation, imports valuation), e.g. ("FOB", "CIF")
     trade_start: str = "2000-01"   # first month, after any gap in the IMF's series
-    unemployment: str = "weo"      # "weo" or "wb"
+    unemployment: str = "weo"      # "weo", "wb", "une_rt_m" or "une_rt_q" (Eurostat, v2.1.3)
+    gdp_yoy: str | None = None     # "eurostat": quarterly growth beside annual real GDP (v2.1.3, North Macedonia)
     cpi_start: str = "2000-01"  # v2.0.36: first month of the y/y rate (Nepal: 2007-08, see fetch_np.py)
     cpi_mom_start: str = "2000-01"  # v2.0.31: first month of cpi_mom (Ghana: 2013, see fetch_gh.py)
     gdp: str = "wb"                # annual GDP level/real/growth: "wb" or "weo" (where WB's series breaks)
@@ -206,7 +213,36 @@ def worldbank(cfg: Config, code: str, max_days: int = ANNUAL_MAX_AGE) -> list:
     return require_current(pts, max_days, f"World Bank {code}")
 
 
+def eurostat(dataset: str, max_days: int, **dims) -> list:
+    """v2.1.3: one Eurostat series. The query must pin every dimension but time."""
+    for wait in (0, 5, 15):   # its API answers some requests with a passing 500
+        time.sleep(wait)
+        r = requests.get(EUROSTAT + dataset, params={"format": "JSON", "lang": "EN", **dims}, headers=UA, timeout=60)
+        print(f"  [eurostat] {dataset} {dims.get('geo')} status={r.status_code}")
+        if r.status_code < 500:
+            break
+    r.raise_for_status()
+    j = r.json()
+    if j["id"][-1] != "time" or any(n != 1 for n in j["size"][:-1]):
+        raise ValueError(f"Eurostat {dataset}: expected one series, got dimensions {j['size']}")
+    vals = j.get("value") or {}
+    pts = sorted([p, float(vals[str(i)])] for p, i in j["dimension"]["time"]["category"]["index"].items() if vals.get(str(i)) is not None)
+    have = {p for p, _ in pts}
+    for p, _ in pts[1:]:
+        if back(p, 1) not in have:
+            raise ValueError(f"Eurostat {dataset}: gap before {p}")
+    return require_current(pts, max_days, f"Eurostat {dataset}")
+
+
 # ---------------------------------------------------------------- series
+def cpi_hicp(cfg: Config) -> dict:
+    out = {}
+    for key, unit in (("cpi", "RCH_A"), ("cpi_mom", "RCH_M")):
+        out[key] = check_band(eurostat("prc_hicp_minr", MONTHLY_MAX_AGE, geo=cfg.iso2, coicop18="TOTAL", unit=unit), -30, 100, f"HICP {key}")
+    cpi_cross_check(cfg, out["cpi"], "Eurostat HICP")
+    return out
+
+
 def cpi_imf(cfg: Config) -> dict:
     out = {}
     for key, tr in (("cpi", "YOY_PCH_PA_PT"), ("cpi_mom", "POP_PCH_PA_PT")):
@@ -228,7 +264,7 @@ CROSS_TOL = 2.5        # points
 WEO_FISCAL = {"BGD", "ETH"}
 
 
-def cpi_cross_check(cfg: Config, monthly_yoy: list) -> None:
+def cpi_cross_check(cfg: Config, monthly_yoy: list, what: str = "IMF CPI") -> None:
     """v2.0.31: the year's average of the IMF's monthly y/y rates must agree, within
     CROSS_TOL points, with the IMF WEO's annual inflation (the World Bank's for the
     fiscal-year economies in WEO_FISCAL), for each of the last CROSS_YEARS full years.
@@ -247,10 +283,10 @@ def cpi_cross_check(cfg: Config, monthly_yoy: list) -> None:
         ref, name = dict(imf_weo.fetch(cfg.iso3, "PCPIPCH") or []), "IMF WEO"
     checked = [y for y in years if y in ref]
     if not checked:
-        raise ValueError(f"IMF CPI: no {name} annual inflation to check it against")
+        raise ValueError(f"{what}: no {name} annual inflation to check it against")
     for y in checked:
         if abs(mine[y] - ref[y]) > CROSS_TOL:
-            raise ValueError(f"IMF CPI {y} average {mine[y]:.1f}% disagrees with the {name}'s {ref[y]:.1f}% "
+            raise ValueError(f"{what} {y} average {mine[y]:.1f}% disagrees with the {name}'s {ref[y]:.1f}% "
                              f"by more than {CROSS_TOL} points: a break in the index?")
     print(f"  ok  CPI cross-check: {len(checked)} years within {CROSS_TOL} points of the {name}")
 
@@ -296,6 +332,20 @@ def gdp_quarterly(cfg: Config) -> dict:
     return out
 
 
+def gdp_growth_eurostat(cfg: Config) -> dict:
+    """v2.1.3: Eurostat's published growth rate, not one worked out from its volume levels: North
+    Macedonia's levels drop about 2% at 2018-Q1, a break the published rates do not have (2018: the
+    levels give 0.6%, the published rates 2.7%, the World Bank 2.9%). So the levels are never used."""
+    pts = check_band(eurostat("namq_10_gdp", QUARTERLY_MAX_AGE, geo=cfg.iso2, na_item="B1GQ", unit="CLV_PCH_SM", s_adj="SCA"), -40, 40, "GDP growth y/y")
+    by = {}
+    for p, v in pts:
+        by.setdefault(p[:4], []).append(v)
+    for y, v in pct_change(worldbank(cfg, "NY.GDP.MKTP.KN"), 1):
+        if len(by.get(y, [])) == 4 and abs(sum(by[y]) / 4 - v) > 1.5:
+            raise ValueError(f"Eurostat GDP growth {y} averages {sum(by[y]) / 4:.1f}%, the World Bank has {v}%")
+    return {"gdp_growth_yoy": pts}
+
+
 def gdp_real_annual(cfg: Config) -> list:
     pts = [[p, round(v / 1e6, 1)] for p, v in worldbank(cfg, "NY.GDP.MKTP.KN") if not cfg.lfloor or p >= cfg.lfloor]
     return check_level(pts, "World Bank real GDP")
@@ -332,6 +382,10 @@ def unemployment(cfg: Config) -> list:
             raise ValueError("IMF WEO LUR: no current edition")
         if int(pts[-1][0]) < datetime.now(timezone.utc).year - LUR_MAX_YEARS:
             raise ValueError(f"IMF WEO LUR: last actual year {pts[-1][0]} is too old")
+    elif cfg.unemployment == "une_rt_m":
+        pts = eurostat("une_rt_m", MONTHLY_MAX_AGE, geo=cfg.iso2, sex="T", age="TOTAL", unit="PC_ACT", s_adj="SA")
+    elif cfg.unemployment == "une_rt_q":
+        pts = eurostat("une_rt_q", QUARTERLY_MAX_AGE, geo=cfg.iso2, sex="T", age="Y15-74", unit="PC_ACT", s_adj="SA")
     else:
         pts = [[p, round(v, 1)] for p, v in worldbank(cfg, "SL.UEM.TOTL.ZS")]
     return check_band(pts, 0, 60, "unemployment")
@@ -364,6 +418,10 @@ def series_for(cfg: Config) -> list:
         s.append(("cpi", lambda: cpi_imf(cfg), {
             "cpi": "CPI, all items, change on same month a year earlier (IMF CPI)",
             "cpi_mom": "CPI, all items, change on previous month, not seasonally adjusted (IMF CPI)"}, "%", "months"))
+    elif cfg.cpi == "hicp":
+        s.append(("cpi", lambda: cpi_hicp(cfg), {
+            "cpi": "HICP, all items, change on same month a year earlier (Eurostat prc_hicp_minr)",
+            "cpi_mom": "HICP, all items, change on previous month, not seasonally adjusted (Eurostat prc_hicp_minr)"}, "%", "months"))
     elif cfg.cpi == "weo":
         s.append(("cpi", lambda: cpi_weo(cfg),
                   "Consumer price inflation, annual average, change on previous year, actual years (IMF World Economic Outlook, PCPIPCH)", "%", "years"))
@@ -376,6 +434,9 @@ def series_for(cfg: Config) -> list:
         y, m = start.split("-")
         month = datetime(int(y), int(m), 1).strftime("%B %Y")
         s.append(("policy_rate", lambda: policy_rate(cfg), f"{label} ({src}, from {month})", "%", "months"))
+    if cfg.gdp_yoy == "eurostat":
+        s.append(("gdp_growth_quarterly", lambda: gdp_growth_eurostat(cfg), {
+            "gdp_growth_yoy": "Real GDP growth, change on same quarter a year earlier, seasonally and calendar adjusted (Eurostat namq_10_gdp)"}, "%", "quarters"))
     if cfg.qnea:
         adj, start = cfg.qnea
         adj_txt = "seasonally adjusted" if adj == "SA" else "not seasonally adjusted"
@@ -410,6 +471,9 @@ def series_for(cfg: Config) -> list:
     elif cfg.unemployment == "wb":
         s.append(("unemployment", lambda: unemployment(cfg),
                   "Unemployment rate, ILO modelled estimate, annual (World Bank)", "%", "years"))
+    else:
+        s.append(("unemployment", lambda: unemployment(cfg), f"Unemployment rate, ILO definition, ages 15-74, seasonally adjusted (Eurostat {cfg.unemployment})",
+                  "%", "months" if cfg.unemployment == "une_rt_m" else "quarters"))
     s.append(("debt_gdp", lambda: weo(cfg, imf_weo.DEBT), "General government gross debt, % of GDP (IMF WEO)", "%", "years"))
     s.append(("deficit", lambda: weo(cfg, imf_weo.DEFICIT), "General government net lending/borrowing, % of GDP (IMF WEO)", "%", "years"))
     s.append(("current_account", lambda: worldbank(cfg, "BN.CAB.XOKA.GD.ZS"), "Current account balance, % of GDP (World Bank)", "%", "years"))

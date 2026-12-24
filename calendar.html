@@ -1671,7 +1671,7 @@ var SHORT_LABEL = {
   trade: "Trade", public_finances: "Public finances"
 };
 
-var COUNTRY_COLOR = {Taiwan:"#2B8C8C", Iceland:"#3A86B4", "Hong Kong":"#B5345F", Vietnam:"#B07F1D", Nigeria:"#2F8F5B", "New Zealand":"#1E49AD", Czechia:"#BB4D8A", Hungary:"#53C0D4", China:"#447226", Malaysia:"#726326", Belgium:"#80376E", Portugal:"#AD323E", Finland:"#8F4DBB", Greece:"#788F1E", UK:"#1E4566", US:"#AD1E1E", Eurozone:"#D47353", Japan:"#AD5132", India:"#BB8A4D", Canada:"#AD7B1E", Australia:"#ADA61E", "South Korea":"#D4D453", Israel:"#A5BB4D", Mexico:"#82AD32", Brazil:"#7AD453", "South Africa":"#49AD1E", Morocco:"#1E8F1E", Germany:"#1EAD42", France:"#53D493", Italy:"#1E8F67", Spain:"#1EAD7B", Netherlands:"#32A7AD", Denmark:"#376A80", Ireland:"#1E7BAD", Norway:"#4D74BB", Chile:"#535AD4", Colombia:"#2D2672", Turkey:"#2C1EAD", Indonesia:"#6A32AD", Poland:"#CD53D4", Switzerland:"#891E8F", Argentina:"#AD32AD", Sweden:"#D453A7", Singapore:"#AD1E5E", Austria:"#722648", Thailand:"#D45366", Pakistan:"#DE481E", Guatemala:"#3E7CB1", Ukraine:"#C9A227", Ghana:"#2E7D4F"};
+var COUNTRY_COLOR = {Taiwan:"#2B8C8C", Iceland:"#3A86B4", "Hong Kong":"#B5345F", Vietnam:"#B07F1D", Nigeria:"#2F8F5B", "New Zealand":"#1E49AD", Czechia:"#BB4D8A", Hungary:"#53C0D4", China:"#447226", Malaysia:"#726326", Belgium:"#80376E", Portugal:"#AD323E", Finland:"#8F4DBB", Greece:"#788F1E", UK:"#1E4566", US:"#AD1E1E", Eurozone:"#D47353", Japan:"#AD5132", India:"#BB8A4D", Canada:"#AD7B1E", Australia:"#ADA61E", "South Korea":"#D4D453", Israel:"#A5BB4D", Mexico:"#82AD32", Brazil:"#7AD453", "South Africa":"#49AD1E", Morocco:"#1E8F1E", Germany:"#1EAD42", France:"#53D493", Italy:"#1E8F67", Spain:"#1EAD7B", Netherlands:"#32A7AD", Denmark:"#376A80", Ireland:"#1E7BAD", Norway:"#4D74BB", Chile:"#535AD4", Colombia:"#2D2672", Turkey:"#2C1EAD", Indonesia:"#6A32AD", Poland:"#CD53D4", Switzerland:"#891E8F", Argentina:"#AD32AD", Sweden:"#D453A7", Singapore:"#AD1E5E", Austria:"#722648", Thailand:"#D45366", Pakistan:"#DE481E", Guatemala:"#3E7CB1", Ukraine:"#C9A227", Ghana:"#2E7D4F", "North Macedonia":"#2153DE", "Romania":"#543780", "Costa Rica":"#DE2147", "Armenia":"#DE6021", "Georgia":"#BF7340", "Kazakhstan":"#822B37", "Mongolia":"#AE9329", "Philippines":"#2E8BA6", "Sri Lanka":"#1C3CBA", "Jordan":"#4C8C21", "Saudi Arabia":"#D4A053", "Paraguay":"#8C2121", "Peru":"#9CAE78", "Uruguay":"#971741", "Egypt":"#9C1ED2", "Slovakia":"#4DBB5E", "Croatia":"#37804D", "Bulgaria":"#538DD4", "Lithuania":"#8F3A1E", "Estonia":"#1E8F8F", "Latvia":"#C4622D", "Slovenia":"#3E8E7E", "Luxembourg":"#7E57C2", "Cyprus":"#9E7A1E", "Malta":"#A0663C"};
 // Only the countries that actually have a real event somewhere (either
 // in the hand-verified September data, or a working fetch script that
 // populates later months) -- the other 14 of the 32 tracked on country
@@ -1697,17 +1697,19 @@ var COUNTRIES_WITH_DATA = ["Brazil", "Canada", "Chile", "Eurozone",
   "China", "Malaysia", "New Zealand", "Czechia", "Hungary",
   "Iceland", "Hong Kong", "Vietnam", "Nigeria", "Taiwan", "Australia",
   "Thailand", "Colombia", "South Korea", "Denmark", "Singapore", "Pakistan", "Argentina",
-  "Guatemala", "Ukraine", "Ghana"].concat(ECB_MEMBERS);
+  "Guatemala", "Ukraine", "Ghana",
+  // v2.1.3: dates from the release calendars countries give the IMF (fetch_calendar_dsbb.py)
+  "Armenia", "Costa Rica", "Egypt", "Georgia", "Jordan", "Kazakhstan", "Mexico", "Mongolia", "Morocco", "North Macedonia", "Paraguay", "Peru", "Philippines", "Poland", "Romania", "Saudi Arabia", "Sri Lanka", "Uruguay"].concat(ECB_MEMBERS);
 var ALL_COUNTRIES = COUNTRIES_WITH_DATA.slice();
 
 var REGION_GROUPS = [
-  {name: "Europe", countries: ["Austria","Belgium","Czechia","Eurozone","Finland","France","Germany","Greece","Hungary","Ireland","Italy","Netherlands","Poland","Portugal","Spain","Switzerland","Turkey","UK","Denmark","Norway","Sweden","Slovakia","Croatia","Bulgaria","Lithuania","Estonia","Latvia","Slovenia","Luxembourg","Cyprus","Malta","Iceland","Ukraine"]},
-  {name: "North America", countries: ["Canada","Guatemala","Mexico","US"]},
-  {name: "Asia", countries: ["China","Hong Kong","India","Indonesia","Japan","Malaysia","Pakistan","Singapore","South Korea","Taiwan","Thailand","Vietnam"]},
+  {name: "Europe", countries: ["Austria","Belgium","Czechia","Eurozone","Finland","France","Germany","Greece","Hungary","Ireland","Italy","Netherlands","Poland","Portugal","Spain","Switzerland","Turkey","UK","Denmark","Norway","Sweden","Slovakia","Croatia","Bulgaria","Lithuania","Estonia","Latvia","Slovenia","Luxembourg","Cyprus","Malta","Iceland","Ukraine","North Macedonia","Romania"]},
+  {name: "North America", countries: ["Canada","Guatemala","Mexico","US","Costa Rica"]},
+  {name: "Asia", countries: ["China","Hong Kong","India","Indonesia","Japan","Malaysia","Pakistan","Singapore","South Korea","Taiwan","Thailand","Vietnam","Armenia","Georgia","Kazakhstan","Mongolia","Philippines","Sri Lanka"]},
   {name: "Oceania", countries: ["Australia","New Zealand"]},
-  {name: "Middle East", countries: ["Israel"]},
-  {name: "South America", countries: ["Argentina","Brazil","Chile","Colombia"]},
-  {name: "Africa", countries: ["Ghana","Morocco","Nigeria","South Africa"]}
+  {name: "Middle East", countries: ["Israel","Jordan","Saudi Arabia"]},
+  {name: "South America", countries: ["Argentina","Brazil","Chile","Colombia","Paraguay","Peru","Uruguay"]},
+  {name: "Africa", countries: ["Ghana","Morocco","Nigeria","South Africa","Egypt"]}
 ];
 
 var RATE_COLOR = "#D14343";
@@ -2072,8 +2074,6 @@ function wireCalendarInteractions(){
   ];
   // Economies on the site whose release dates cannot be read yet (blocked or script-only
   // publisher pages). Shown greyed so their absence is explained rather than silent.
-  // v1.9.49: Mexico (Banxico page moved, INEGI captcha) and Poland (NBP bot wall) moved here
-  // from COUNTRIES_WITH_DATA until the calendar workflow can drive a headless browser.
   var CTP_NOT_YET = ["Argentina","Egypt","India","Mexico","Morocco","Pakistan","Peru","Philippines","Poland","Romania","Saudi Arabia","Singapore"]
     .filter(function(c){ return ALL_COUNTRIES.indexOf(c) === -1; });
   var CTP_ORDER = ["rate_decision", "cpi", "gdp", "jobs", "trade", "ppi", "pce", "public_finances"];
@@ -2402,7 +2402,8 @@ var CALENDAR_DATA_FILES = [
   "data-calendar-tw.json", "data-calendar-ch.json", "data-calendar-th.json", "data-calendar-co.json",
   "data-calendar-kr.json", "data-calendar-dk.json", "data-calendar-za.json",
   "data-calendar-sg.json", "data-calendar-pk.json", "data-calendar-ar.json",
-  "data-calendar-gt.json", "data-calendar-ua.json", "data-calendar-gh.json"
+  "data-calendar-gt.json", "data-calendar-ua.json", "data-calendar-gh.json",
+  "data-calendar-dsbb.json"
 ];
 
 var CONCEPT_TO_SHORT_AND_RATE = {
@@ -2439,6 +2440,7 @@ function mergeLiveEvent(ev){
     // v1.9.42: past events are now kept (calendar_history.py), so say which they are
     sub: ev.date < fmtISO(today)
       ? "Released on this date, as scheduled in the publishing agency's own calendar."
+      : /^dsbb\.imf\.org/.test(ev.source || "") ? "Scheduled release date, as given to the IMF by the country's own agencies. Dates can change."
       : "Scheduled release date, taken from the publishing agency's own calendar.",
     rate: isRate,
     src: ev.source

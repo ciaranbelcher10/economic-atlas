@@ -77,7 +77,7 @@ async function boot(seed){
   eq($("#calCountriesCount").textContent.split(" of ")[0], "1", "Countries button count follows the picker");
 
   const s = $("#ctpSearch"); s.value = "nor"; s.dispatchEvent(new win.Event("input", { bubbles: true }));
-  eq([...doc.querySelectorAll("#ctpCountries .nm")].map(n => n.textContent), ["Norway"], "search filters by name start");
+  eq([...doc.querySelectorAll("#ctpCountries .nm")].map(n => n.textContent), ["North Macedonia", "Norway"], "search filters by name start");
   s.value = "korea"; s.dispatchEvent(new win.Event("input", { bubbles: true }));
   eq([...doc.querySelectorAll("#ctpCountries .nm")].map(n => n.textContent), ["South Korea"], "search matches any word of a name");
   s.value = "zz"; s.dispatchEvent(new win.Event("input", { bubbles: true }));
