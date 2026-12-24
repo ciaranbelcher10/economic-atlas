@@ -3,6 +3,8 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import fetch_tw as t
+import frozen_clock
+frozen_clock.freeze("2026-10-20", t)   # the sample data ends in summer 2026
 
 fails = 0
 

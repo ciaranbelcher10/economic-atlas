@@ -1,101 +1,69 @@
-"""Fetch upcoming Riksbank policy rate decision dates and write
-data-calendar-se.json.
+"""Fetch upcoming Riksbank policy rate decisions and write data-calendar-se.json.
 
-Run:  python3 fetch_calendar_se.py
-No API key needed -- public Riksbank page.
+Run:  python3 fetch_calendar_se.py        (no key: the Riksbank's public calendar pages)
 
-Source: https://www.riksbank.se/en-gb/press-and-published/calendar/ --
-the Riksbank's own official calendar, which (confirmed by direct fetch on
-2026-09-03) lists monetary policy decision entries with real future
-dates, e.g. "The decision on the level of the policy rate will apply
-from 30 September 2026." Each decision is published together with the
-Monetary Policy Report at 9:30am, with a press conference following.
-
-Like the RBA script, this one is a reasonable first pass rather than a
-fully page-structure-verified parser (the calendar page mixes several
-different event types -- Business Survey releases, press conferences,
-etc. -- alongside the actual rate decisions, so the filter phrase below
-matters more than for the single-purpose ECB/BoJ pages).
-
-NOT YET RUN LIVE -- riksbank.se isn't in this sandbox's network
-allowlist.
+Each year has a page: this year's is /calendar/ and other years are /calendar/calendar-YYYY/.
+The entry used is "5 May 2027 Publication of monetary policy decision, including the policy
+rate, ... Wed 09:30": the day the decision is announced (v2.0.40). Until then the reader took
+the date in "The decision on the level of the policy rate will apply from ...", which is the
+day the rate takes effect, about a week later. Next year's page is best effort.
 """
-
 from __future__ import annotations
 
-import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import date
 
 import requests
 
-URL = "https://www.riksbank.se/en-gb/press-and-published/calendar/"
+from calendar_common import page_lines, run_single
 
-MONTH_NAMES = ["january", "february", "march", "april", "may", "june",
-               "july", "august", "september", "october", "november", "december"]
-MONTH_RE = "|".join(MONTH_NAMES)
-
-# Only match dates that appear near "policy rate" / "monetary policy
-# decision" language, not every date on the page (the calendar also
-# lists surveys, publications, etc. that aren't rate decisions).
-DECISION_CONTEXT_RE = re.compile(
-    rf"(?:decision on (?:the level of )?the policy rate|monetary policy decision)"
-    rf"[^.]{{0,80}}?(\d{{1,2}})\s+({MONTH_RE})\s+(\d{{4}})",
-    re.I,
-)
+OUT = "data-calendar-se.json"
+BASE = "https://www.riksbank.se/en-gb/press-and-published/calendar/"
+SRC = "riksbank.se/en-gb/press-and-published/calendar (official Riksbank calendar)"
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+ENTRY_RE = re.compile(r"(\d{1,2})\s+([A-Za-z]{3,9})\.?\s+(\d{4})\s*(?:\|\s*)?Publication of (?:the )?monetary policy decision", re.I)
 
 
-def main():
-    try:
-        r = requests.get(URL, timeout=30, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"})
-        r.raise_for_status()
-    except requests.RequestException as e:
-        print(f"ERROR fetching Riksbank calendar: {e}", file=sys.stderr)
-        sys.exit(1)
-
-    text = re.sub(r"<[^>]+>", " ", r.text)
-    today = datetime.now(timezone.utc).date()
-
-    events = []
-    seen = set()
-    for m in DECISION_CONTEXT_RE.finditer(text):
-        day, month_name, year = int(m.group(1)), m.group(2).lower(), int(m.group(3))
-        month = MONTH_NAMES.index(month_name) + 1
+def parse(page: str) -> tuple[list[dict], list[str]]:
+    days = set()
+    problems = []
+    for m in ENTRY_RE.finditer(" ".join(page_lines(page))):
+        mon = m.group(2)[:3].lower()
         try:
-            d = datetime(year, month, day).date()
+            days.add(date(int(m.group(3)), MONTHS.index(mon) + 1, int(m.group(1))))
         except ValueError:
+            problems.append(f"not a date: {m.group(0)!r}")
+    per_year = {}
+    for d in days:
+        per_year[d.year] = per_year.get(d.year, 0) + 1
+    problems += [f"{n} decisions in {y}; expected about 8" for y, n in per_year.items() if n > 12]
+    return [{"date": d.isoformat(), "country": "Sweden", "concept": "rate_decision",
+             "name": "Riksbank policy rate decision", "source": SRC, "time": "9:30am CET"}
+            for d in sorted(days)], problems
+
+
+def fetch_events(s, today: str) -> list[dict]:
+    y, out, notes = int(today[:4]), [], []
+    for url in (BASE, f"{BASE}calendar-{y}/", f"{BASE}calendar-{y + 1}/"):
+        try:
+            r = s.get(url, timeout=40)
+            r.raise_for_status()
+        except requests.RequestException as e:   # a year's own page may not exist yet
+            notes.append(f"{url}: {e}")
             continue
-        if d < today or d.isoformat() in seen:
-            continue
-        seen.add(d.isoformat())
-        events.append(d.isoformat())
+        events, problems = parse(r.text)
+        if problems:
+            raise ValueError("; ".join(problems))
+        out += events
+    if not out:
+        raise ValueError("no decision entries read; " + "; ".join(notes))
+    return out
 
-    events = sorted(events)
-    out_events = [{
-        "date": d,
-        "country": "Sweden",
-        "concept": "rate_decision",
-        "name": "Riksbank policy rate decision",
-        "source": "riksbank.se/en-gb/press-and-published/calendar",
-        "time": "9:30am CET, published with the Monetary Policy Report",
-    } for d in events]
 
-    if not out_events:
-        print("WARNING: parsed zero upcoming Riksbank decisions -- check the "
-              "page structure by hand, this parser is a first pass.",
-              file=sys.stderr)
-
-    out = {
-        "generated": datetime.now(timezone.utc).isoformat(),
-        "country": "Sweden",
-        "events": out_events,
-    }
-    with open("data-calendar-se.json", "w") as f:
-        json.dump(out, f, indent=2)
-    print(f"Wrote {len(out_events)} Sweden calendar events. "
-          f"Verify by eye against riksbank.se before trusting unattended.")
+def main() -> int:
+    return run_single(OUT, "Sweden", fetch_events, "Sweden")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

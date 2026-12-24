@@ -32,7 +32,11 @@ check(re.search(r'<meta name="description" content="[^"]{80,}"', h), "meta descr
 check(h.count('type="application/ld+json"') >= 2, "structured data kept")
 h1 = re.findall(r"<h1\b[^>]*>(.*?)</h1>", h, re.S)
 check(len(h1) == 1 and "economic data" in re.sub(r"<[^>]+>", "", h1[0]).lower(), "exactly one h1, and it says economic data")
-check(re.search(r"\b62 economies\b", h), "says 62 economies (country_surfaces_gate needs it)")
+sys.path.insert(0, ROOT)
+import preview  # noqa: E402
+import generate_indicator_pages as _g  # noqa: E402
+N = len(_g.COUNTRIES) - len(preview.load())
+check(re.search(rf"\b{N} economies\b", h), f"says {N} economies (country_surfaces_gate needs it)")
 check('<svg id="map"' in h and map_script(h), "map and its script present")
 check('class="hero-h1"' in h and 'class="subline"' in h, "hooks for the search box and Latest ticker kept")
 
@@ -44,7 +48,7 @@ check(len(re.findall(r'class="home-card"', body)) == 6, "six tool cards")
 check(len(re.findall(r'<a class="ea-btn" href="(?:uk|us|germany|japan|china|france|india|eurozone)"', body)) == 8, "eight popular economies")
 check(len(re.findall(r'href="rankings/', body)) >= 6, "popular rankings linked")
 faq = re.findall(r'<details class="faq-item">\s*<summary><h3>(.*?)</h3></summary>\s*<p>(.*?)</p>', body, re.S)
-check(len(faq) == 5, "five questions, each with its answer in the page")
+check(len(faq) == 4, "four questions, each with its answer in the page")
 visible = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<details.*?</details>", "", body, flags=re.S)))
 words = len(visible.split())
 check(words <= 230, f"visible copy outside the FAQ stays short ({words} words, limit 230)")

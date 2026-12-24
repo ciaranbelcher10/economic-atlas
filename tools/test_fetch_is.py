@@ -8,6 +8,8 @@ import imf_weo
 import bis_daily
 import oecd_prices
 import oecd_turn
+import frozen_clock
+frozen_clock.freeze("2026-10-20", i)   # the sample data ends in summer 2026
 from fake_net import FakeNet, Checker, Reply, csv_rows, imf_csv_rows, bis_rows, months, wb, run_main
 
 check = Checker()

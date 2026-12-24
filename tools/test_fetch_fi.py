@@ -151,6 +151,8 @@ DOWN.clear(); install()
 # audit: clean synthetic file passes structure; planted faults are caught
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 import audit_fi as A  # noqa: E402
+import frozen_clock  # noqa: E402
+frozen_clock.freeze("2026-10-20", A)   # the sample data ends in 2026-10
 def audit(x):
     A.RESULTS.clear()
     with redirect_stdout(io.StringIO()):

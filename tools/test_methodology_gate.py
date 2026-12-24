@@ -115,7 +115,7 @@ finally:
 # ---------------------------------------------------------------- breakages
 CASES = [
     ("page not generated",
-     edit_file("generate_indicator_pages.py", '    write_page("methodology-by-economy.html", render_methodology_page(catalogue_by_country))\n', ""),
+     edit_file("generate_indicator_pages.py", '    write_page("methodology-by-economy.html", render_methodology_page(public_catalogue))\n', ""),
      "was not generated"),
     ("shell paths not rewritten for a root page",
      edit_file("generate_indicator_pages.py", "    return out.replace('\"../', '\"')\n\n\n", "    return out\n\n\n"),

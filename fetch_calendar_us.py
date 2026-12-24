@@ -31,10 +31,13 @@ from __future__ import annotations
 import redact_stream  # noqa: F401  (v1.7.42: masks api_key= in all output)
 import json
 import os
+import re
 import sys
 from datetime import date, datetime, timedelta, timezone
 
 import requests
+
+from calendar_common import UA, page_lines
 
 FRED_BASE = "https://api.stlouisfed.org/fred"
 
@@ -51,28 +54,58 @@ FRED_BASE = "https://api.stlouisfed.org/fred"
 # "FOMC Press Release" release_id returned 27-31 dates per month (should
 # be about 1) -- it's matching something that publishes far more often
 # than actual FOMC decisions, not yet understood why. Rather than keep
-# guessing at FRED's release catalog, FOMC dates are now taken from the
-# Federal Reserve's own published 2026 schedule directly (see
-# FOMC_DATES_2026 below), the same reasoning as fetch_calendar_br.py's
-# hardcoded Copom dates: the Fed publishes this a year ahead and it is
-# about as stable as a real-world schedule gets, so a static list is
-# actually MORE reliable here than a dynamic lookup that's currently
-# broken.
-# Federal Reserve's own published 2026 FOMC meeting calendar --
-# confirmed directly from federalreserve.gov earlier this session, each
-# a two-day meeting with the decision on the second day. Hardcoded
-# rather than looked up dynamically -- see the comment on
-# TRACKED_RELEASE_NAMES below for why.
-FOMC_DATES_2026 = [
-    (date(2026, 1, 27), date(2026, 1, 28)),
-    (date(2026, 3, 17), date(2026, 3, 18)),
-    (date(2026, 4, 28), date(2026, 4, 29)),
-    (date(2026, 6, 16), date(2026, 6, 17)),
-    (date(2026, 7, 28), date(2026, 7, 29)),
-    (date(2026, 9, 15), date(2026, 9, 16)),
-    (date(2026, 10, 27), date(2026, 10, 28)),
-    (date(2026, 12, 8), date(2026, 12, 9)),
-]
+# guessing at FRED's release catalog, FOMC dates are read from the Fed's own calendar page
+# (parse_fomc below, v2.0.40).
+FOMC_URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+FOMC_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+FOMC_HEAD_RE = re.compile(r"(20\d\d) FOMC Meetings")
+# "January 26-27", "March 16-17*", "Apr/May 30-1", "January/February 31-1"
+FOMC_ROW_RE = re.compile(r"\b([A-Z][a-z]{2,8})(?:/([A-Z][a-z]{2,8}))?\s+(\d{1,2})-(\d{1,2})\b\*?")
+
+
+def parse_fomc(page: str) -> list[str]:
+    """v2.0.40: decision days (the second day of each meeting) from the Fed's own calendar page,
+    every year it lists. Replaces a list typed in for 2026 only. Raises if the page has changed."""
+    text = re.sub(r"\s+", " ", " ".join(page_lines(page)).replace("\u2013", "-"))
+    heads, out = list(FOMC_HEAD_RE.finditer(text)), set()
+    for i, h in enumerate(heads):
+        end = heads[i + 1].start() if i + 1 < len(heads) else len(text)
+        year, n = int(h.group(1)), 0
+        for m in FOMC_ROW_RE.finditer(text, h.end(), end):
+            m1, m2 = m.group(1)[:3].lower(), (m.group(2) or m.group(1))[:3].lower()
+            if m1 not in FOMC_MONTHS or m2 not in FOMC_MONTHS:
+                continue
+            try:
+                a = date(year, FOMC_MONTHS.index(m1) + 1, int(m.group(3)))
+                d = date(year, FOMC_MONTHS.index(m2) + 1, int(m.group(4)))
+            except ValueError:
+                continue
+            if (d - a).days == 1:
+                out.add(d.isoformat())
+                n += 1
+        if n > 12:
+            raise ValueError(f"{n} meetings read for {year}; expected 8")
+    if not out:
+        raise ValueError("no FOMC meetings read (changed page?)")
+    return sorted(out)
+
+
+def fomc_events(today: str) -> list[dict]:
+    try:
+        r = requests.get(FOMC_URL, timeout=40, headers=UA)
+        r.raise_for_status()
+        days = parse_fomc(r.text)
+    except (requests.RequestException, ValueError) as e:
+        print(f"WARNING FOMC: {type(e).__name__}: {e}; dates already on file kept", file=sys.stderr)
+        try:
+            with open("data-calendar-us.json") as f:
+                return [x for x in json.load(f)["events"] if x.get("concept") == "fomc" and x["date"] >= today]
+        except (OSError, ValueError, KeyError):
+            return []
+    return [{"date": d, "country": "US", "concept": "fomc", "name": "FOMC rate decision",
+             "source": "federalreserve.gov, published FOMC meeting calendar", "time": "2:00pm ET"}
+            for d in days if d >= today]
+
 
 TRACKED_RELEASE_NAMES = {
     "cpi": "Consumer Price Index",
@@ -156,21 +189,7 @@ def main():
                 "time": None,
             })
 
-    # FOMC: hardcoded from the Fed's own published 2026 schedule (see
-    # comment on TRACKED_RELEASE_NAMES above for why this isn't a live
-    # lookup right now). The decision itself lands on the SECOND day of
-    # each two-day meeting.
-    today_str = datetime.now(timezone.utc).date().isoformat()
-    for _, decision_day in FOMC_DATES_2026:
-        if decision_day.isoformat() >= today_str:
-            events.append({
-                "date": decision_day.isoformat(),
-                "country": "US",
-                "concept": "fomc",
-                "name": "FOMC rate decision",
-                "source": "federalreserve.gov, published 2026 FOMC meeting calendar",
-                "time": "2:00pm ET",
-            })
+    events += fomc_events(datetime.now(timezone.utc).date().isoformat())
 
     events.sort(key=lambda e: e["date"])
     out = {

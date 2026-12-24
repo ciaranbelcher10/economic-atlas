@@ -87,10 +87,11 @@ check("India, Indonesia, Mexico and Thailand are not all in one turn (the 14-req
 # Every country fetch script is mapped (fetch_xx.py plus fetch_data.py and
 # fetch_us.py), however many countries there are. Counting a fixed number
 # broke the moment a country was added (v1.6.49, China).
-import glob as _g, os as _o
+import glob as _g, os as _o, re
 _root = _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__)))
-_scripts = {_o.path.basename(f) for f in _g.glob(_o.path.join(_root, "fetch_??.py"))} | {"fetch_data.py", "fetch_us.py"}
-check("every country fetch script is mapped " + str(sorted(set(ot.GROUPS) ^ _scripts)), set(ot.GROUPS) == _scripts)
+_scripts = {_o.path.basename(f) for f in _g.glob(_o.path.join(_root, "fetch_*.py"))
+            if "oecd_turn.check(" in open(f, encoding="utf-8").read()}   # the rest never call the OECD
+check("every fetch script that takes an OECD turn is mapped " + str(sorted(_scripts - set(ot.GROUPS))), len(_scripts) > 40 and _scripts <= set(ot.GROUPS))
 
 # --- overrides --------------------------------------------------------------
 os.environ["OECD_TURN_GROUP"] = "C"

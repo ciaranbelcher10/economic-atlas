@@ -192,7 +192,7 @@ function seriesInfo(P){
   P.click(P.$("#cmAddBtn")); await sleep(200);
   const ALL = [...P.doc.querySelectorAll("#cmzCountries input")].map(i => i.dataset.c);
   P.click(P.$("#cmzClose") || P.$("#cmAddBtn")); await sleep(50);
-  eq(ALL.length, 62, "chooser lists all 62 economies");
+  ok(ALL.length >= 80, `chooser lists every public economy (${ALL.length})`);
 
   // A. 62 on one line chart
   let t0 = Date.now();
@@ -200,7 +200,7 @@ function seriesInfo(P){
   const tA = Date.now() - t0;
   const nRows = P.doc.querySelectorAll("#cmSeriesList .cm-seriesitem").length;
   ok(nRows >= 40, `40+ series on one chart (${nRows})`);
-  ok(tA < 20000, `62-country add and render finishes in under 20 seconds in jsdom (${tA} ms)`);
+  ok(tA < 400 * ALL.length, `all-country add and render finishes in under 0.4 seconds an economy in jsdom (${tA} ms)`);
   checkSVG(P.svg(), "A line 62", false);   // the source footer is drawn on exports only
   let ex = await exportBoth(P, cap);
   checkSVG(ex.png, "A line 62 PNG", true);

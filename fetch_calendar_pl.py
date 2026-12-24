@@ -78,14 +78,10 @@ def main():
         month = POLISH_MONTHS.get(month_name)
         if not month:
             continue
-        # Only take the FIRST future match (current year if it's still
-        # ahead, otherwise next year) -- a real bug caught by testing:
-        # trying both year guesses without stopping meant a date like
-        # "8-9 września" matched as both a valid 2026 date AND a valid
-        # 2027 date (both technically in the future relative to today),
-        # producing duplicate entries a year apart for the same table
-        # row instead of just the next real occurrence.
-        for year_guess in (current_year, current_year + 1):
+        # v2.0.40: the year is the last one printed before the row. A row with no year above it is
+        # skipped: guessing "the next time this date comes round" put past meetings on next year.
+        printed = re.findall(r"\b(20\d\d)\b", text[:m.start()])
+        for year_guess in ([int(printed[-1])] if printed else []):
             try:
                 decision_day = datetime(year_guess, month, int(day2)).date()
             except ValueError:

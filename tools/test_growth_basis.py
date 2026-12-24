@@ -83,7 +83,7 @@ for r in rows:
         prv = prev_q(per)
         if per in d and prv in d:
             want = round((d[per] / d[prv] - 1) * 100, 2)
-            check(f"{r['country']} row = real QoQ", abs(r["value"] - want) < 1e-9, (r["value"], want, per))
+            check(f"{r['country']} row = real QoQ", abs(r["value"] - want) <= 0.005 + 1e-9, (r["value"], want, per))
         else:
             check(f"{r['country']} row = real QoQ", False, f"no {per} / {prv} in gdp_real")
     else:

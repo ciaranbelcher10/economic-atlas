@@ -70,7 +70,7 @@ async function loaded(win, extra){
   { const wrap = doc.getElementById("dashMainWrap"), h1 = wrap.querySelector("h1"), intro = h1.nextElementSibling;
     const tabs = doc.getElementById("dashMobileTabs"), tg = wrap.querySelector(".metric-toggles");
     ok(doc.body.classList.contains("dash-m"), "phone dashboard flagged dash-m");
-    ok(intro.classList.contains("dash-m-intro") && /^Pin any metric from \d+ economies into one view\.$/.test(intro.textContent), "intro cut to one line: " + intro.textContent);
+    ok(intro.classList.contains("dash-m-intro") && /^Pin any metric from (?:\d+ economies|any economy) into one view\.$/.test(intro.textContent), "intro cut to one line: " + intro.textContent);
     ok(tabs.parentNode === wrap && tabs.nextElementSibling === tg && h1.compareDocumentPosition(tabs) & 4, "board chips sit under the title, above the toggles");
     const info = tg.querySelector(".dash-m-info");
     ok(info && info.previousElementSibling === doc.getElementById("perCapitaBtn") && info.getAttribute("aria-expanded") === "false", "(i) button after Per capita (v1.9.126), closed");
@@ -245,7 +245,7 @@ async function loaded(win, extra){
   ok(/input\[type=checkbox\]::after\{content:\\"\+\\"/.test(CH), "unchecked shows +");
   ok(/:checked::after\{content:\\"\\\\2713\\"/.test(CH), "checked shows a tick");
   ok(/@media \(max-width:760px\)\{ \.cmz-countries label\{min-height:44px;\} \}/.test(CH), "country rows 44px on phones");
-  ["dashboard.html", "chartmaker.html"].forEach(f => ok(/chooser\.js\?v=2/.test(fs.readFileSync(path.join(ROOT, f), "utf8")), f + " loads chooser.js v2"));
+  ["dashboard.html", "chartmaker.html"].forEach(f => ok(/chooser\.js\?v=\d+/.test(fs.readFileSync(path.join(ROOT, f), "utf8")), f + " loads chooser.js"));
 
   // v1.9.75: calendar country picker uses the same round + / tick
   const CALH = fs.readFileSync(path.join(ROOT, "calendar.html"), "utf8");

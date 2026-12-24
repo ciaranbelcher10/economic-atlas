@@ -54,7 +54,7 @@ missing = sorted(set(served) - set(out))
 check("no key lost", not missing, missing)
 # v1.9.127: population and gdp_per_capita are written by merge_population.py after the fetchers (v1.9.115),
 # so the US fetcher rightly carries them over; every key the fetcher itself owns must still be fresh.
-MERGED_LATER = ("population", "gdp_per_capita")
+MERGED_LATER = ("population", "gdp_per_capita", "ppp")
 def owned_carried(ln):
     keys = [k.strip() for k in ln.split(":", 1)[-1].split(",")]
     return [k for k in keys if k and k not in MERGED_LATER]

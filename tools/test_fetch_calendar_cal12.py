@@ -106,7 +106,9 @@ for bad_page in [R("", 403), R("<html>blocked</html>"), requests.ConnectionError
 rc, body, out, err = run(PK, {PK.URL: R("", 500)}, None)
 check(rc == 0 and body is None and "WARNING SBP" in err, "pk: failed first run writes nothing")
 
-today = date.today()
+import frozen_clock  # noqa: E402
+frozen_clock.freeze("2026-11-02", AR)   # the sample month has 30 days
+today = date(2026, 11, 2)
 months = AR.months_from(today)
 def ar_pages(fail_index=None):
     pages = {}

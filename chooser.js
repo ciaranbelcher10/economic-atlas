@@ -17,14 +17,14 @@
 
   // v2.0.9: regions as in the Country Breakdowns menu (same list as Compare); countries sit alphabetically within each
   var REGIONS = [
-    {name: "Europe", countries: ["UK", "Eurozone", "Germany", "France", "Italy", "Spain", "Netherlands", "Ireland", "Poland", "Switzerland", "Austria", "Sweden", "Turkey", "Belgium", "Portugal", "Finland", "Greece", "Czechia", "Hungary", "Romania", "Slovakia", "Croatia", "Bulgaria", "Lithuania", "Estonia", "Latvia", "Slovenia", "Luxembourg", "Cyprus", "Malta", "Iceland", "Russia", "Ukraine"]},
+    {name: "Europe", countries: ["UK", "Eurozone", "Germany", "France", "Italy", "Spain", "Netherlands", "Ireland", "Poland", "Switzerland", "Austria", "Sweden", "Turkey", "Belgium", "Portugal", "Finland", "Greece", "Czechia", "Hungary", "Romania", "Slovakia", "Croatia", "Bulgaria", "Lithuania", "Estonia", "Latvia", "Slovenia", "Luxembourg", "Cyprus", "Malta", "Iceland", "Russia", "Ukraine", "Serbia", "Bosnia and Herzegovina", "Albania", "North Macedonia"]},
     {name: "Scandinavia", countries: ["Denmark", "Norway"]},
-    {name: "North America", countries: ["US", "Canada", "Mexico", "Costa Rica", "Dominican Republic", "Guatemala"]},
-    {name: "Asia", countries: ["China", "Japan", "India", "South Korea", "Indonesia", "Singapore", "Thailand", "Malaysia", "Philippines", "Taiwan", "Vietnam", "Hong Kong", "Pakistan", "Bangladesh", "Kazakhstan", "Uzbekistan", "Sri Lanka"]},
+    {name: "North America", countries: ["US", "Canada", "Mexico", "Costa Rica", "Dominican Republic", "Guatemala", "Honduras", "Jamaica"]},
+    {name: "Asia", countries: ["China", "Japan", "India", "South Korea", "Indonesia", "Singapore", "Thailand", "Malaysia", "Philippines", "Taiwan", "Vietnam", "Hong Kong", "Pakistan", "Bangladesh", "Kazakhstan", "Uzbekistan", "Sri Lanka", "Azerbaijan", "Nepal", "Georgia", "Armenia", "Mongolia"]},
     {name: "Oceania", countries: ["Australia", "New Zealand"]},
-    {name: "Middle East", countries: ["Israel", "Saudi Arabia", "United Arab Emirates", "Qatar", "Kuwait", "Oman"]},
-    {name: "South America", countries: ["Brazil", "Chile", "Colombia", "Argentina", "Peru"]},
-    {name: "Africa", countries: ["South Africa", "Morocco", "Nigeria", "Egypt", "Kenya", "Algeria", "Ethiopia", "Ghana", "Angola"]}
+    {name: "Middle East", countries: ["Israel", "Saudi Arabia", "United Arab Emirates", "Qatar", "Kuwait", "Oman", "Jordan", "Bahrain"]},
+    {name: "South America", countries: ["Brazil", "Chile", "Colombia", "Argentina", "Peru", "Uruguay", "Paraguay"]},
+    {name: "Africa", countries: ["South Africa", "Morocco", "Nigeria", "Egypt", "Kenya", "Algeria", "Ethiopia", "Ghana", "Angola", "C\u00f4te d'Ivoire", "Tanzania", "Uganda", "Tunisia", "Zambia"]}
   ];
 
   // Inflation measure name from a series label (moved from ChartMaker's measureName).

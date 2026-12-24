@@ -83,6 +83,7 @@ check(seen and "/aa6h/pnbp" in seen[0], f"did not request pnbp first: {seen[:1]}
 # 4. nobody else reads the key
 KEY = "current_account_q"
 allowed = {"fetch_data.py", "uk.html", "data-metric-sources.json",
+           "generate_indicator_pages.py", "tools/run_tests.py",   # its own indicator page
            "tools/test_uk_current_account_q.py",
            "tools/test_uk_current_account_q_render.js"}
 for p in list(ROOT.glob("*.html")) + list(ROOT.glob("*.py")) + list(ROOT.glob("*.js")) \

@@ -39,7 +39,7 @@ async function boot(seed){
   ok(/^Upcoming release dates for GDP, inflation, jobs, trade and central bank rate decisions/.test(expl), "intro is short and plain: " + expl);
   ok(!/never have to go hunting/.test(doc.body.innerHTML), "old intro wording gone");
   const note = $(".cal-head-note").textContent;
-  ok(/publication dates, not site update dates/.test(note) && /days or weeks later/.test(note), "warning that release dates are not site update dates");
+  ok(/when each publisher releases/.test(note) && /reach the site days later/.test(note), "warning that release dates are not site update dates");
   ok(!/\u2014/.test(expl + note) && !/hourly/i.test(note), "no em dashes or hourly claims in the new copy");
 
   ok($("#calCountriesModal").hidden, "picker closed at start");
@@ -55,7 +55,8 @@ async function boot(seed){
   ok(/Not on the calendar yet:/.test($("#ctpNotYet").textContent) && /India/.test($("#ctpNotYet").textContent) && !names.includes("India"), "uncovered economies explained, not listed as trackable");
   const hint = c => { const l = [...doc.querySelectorAll("#ctpCountries label")].find(l => l.querySelector(".nm").textContent === c); return l && l.querySelector("small"); };
   ok(hint("Germany") && /ECB decisions/.test(hint("Germany").textContent), "euro member hint names the ECB: " + (hint("Germany") || {}).textContent);
-  ok(hint("US") && !hint("US").classList.contains("none"), "US shows its upcoming releases: " + (hint("US") || {}).textContent);
+  const usNext = JSON.parse(fs.readFileSync(path.join(ROOT, "data-calendar-us.json"), "utf8")).events.some(e => e.date >= new Date().toISOString().slice(0, 10));
+  ok(hint("US") && (!usNext || !hint("US").classList.contains("none")), "US shows its upcoming releases: " + (hint("US") || {}).textContent);
 
   click($("#calPickNone"));
   eq($("#ctpCount").textContent.split(" of ")[0], "0", "None clears every country");

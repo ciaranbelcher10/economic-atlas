@@ -78,8 +78,8 @@ toc = re.search(r'<nav class="panel ind-panel doc-toc".*?</nav>', main, re.S)
 toc_ids = re.findall(r'href="#([^"]+)"', toc.group(0)) if toc else []
 check(toc_ids == secs, f"the contents list must link the 7 sections in order: {toc_ids}")
 det = re.findall(r'<details class="doc-detail" id="([^"]+)"><summary>(.*?)</summary>', main, re.S)
-check(len(det) == 30 and len({i for i, _ in det}) == 30 and all(i.startswith("limit-") and s.strip() for i, s in det),
-      f"expected 30 accordions with unique limit- ids and a summary, found {len(det)}")
+check(len(det) >= 30 and len({i for i, _ in det}) == len(det) and all(i.startswith("limit-") and s.strip() for i, s in det),
+      f"expected 30 or more accordions with unique limit- ids and a summary, found {len(det)}")
 check(re.search(r'<footer class="ind-wrap doc-foot">', h), "methodology.html footer is not aligned with the content column")
 check(re.search(r'<a class="btn" href="methodology-by-economy">', main), "methodology.html must offer the by-economy page as a button")
 check(re.search(r'<a class="btn" href="contact">', main), "methodology.html must offer contact as a button")

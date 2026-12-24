@@ -117,7 +117,7 @@ MUTS = [
     ("consent.js loses defer", mutate('consent.js?v=1" defer>', 'consent.js?v=1">'), "consent.js must be loaded exactly once"),
     ("cookie banner dropped from generated pages", mutate('{CONSENT_HTML}\n<script src="../consent', '<script src="../consent'), 'expected exactly one id="cookieBanner"'),
     ("banner loses its Privacy button", mutate(' <a class="btn ghost" href="../privacy">Privacy</a>\n', ''), "banner has no Privacy button"),
-    ("hyperlink inside the banner text", mutate('either way.</p>', 'either way. <a href="../privacy">Privacy</a></p>'), "must not contain a hyperlink"),
+    ("hyperlink inside the banner text", mutate('how the site is used.</p>', 'how the site is used. <a href="../privacy">Privacy</a></p>'), "must not contain a hyperlink"),
     ("generated page names Google Analytics itself", mutate('<script src="../consent.js?v=1" defer>', '<script>gtag("config","G-PJSXJN5H6G")</script><script src="../consent.js?v=1" defer>'), "must not load or name Google Analytics"),
     ("reject button id missing", mutate('id="cookieReject"', 'id="cookieNo"'), 'expected exactly one id="cookieReject"'),
     ("generated pages lose the About banner item", mutate('<a class="item" href="../about">About</a>', ''), "top banner items are"),
