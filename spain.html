@@ -4299,12 +4299,18 @@ document.querySelectorAll(".mtbtn").forEach(function(btn){
   function czTrimAxisZeros(str){
     return str.replace(/(\.\d*[1-9])0+(?!\d)|\.0+(?!\d)/g, function(m, keep){ return keep || ""; });
   }
+  // v2.1.2: labels that differ and say their own value (EA_axisTick, percapita.js)
   function czAxisTickLabel(v, allTicks, fmtY){
-    var raw = Math.round(v * 100) / 100;
+    if(!allTicks.eaBase && typeof window !== "undefined" && window.EA_axisTick && allTicks.indexOf(v) >= 0){
+      var base = allTicks.slice(); base.eaBase = true;   // the plain label, for EA_axisTick to refine
+      var one = function(x){ return czAxisTickLabel(x, base, fmtY); };
+      return czTrimAxisZeros(EA_axisTick(one, v, allTicks.indexOf(v), allTicks.map(function(x){ return {value: x}; })));
+    }
+    var top = Math.max.apply(null, allTicks.map(Math.abs)), raw = Math.abs(v) < top * 1e-9 ? 0 : +v.toPrecision(12);
     if(raw !== 0) return czTrimAxisZeros(fmtY(raw));
     var refVal = allTicks.reduce(function(best, t){ return Math.abs(t) > Math.abs(best) ? t : best; }, allTicks[0]);
     if(refVal === 0) return czTrimAxisZeros(fmtY(0));
-    var refLabel = fmtY(Math.round(refVal * 100) / 100);
+    var refLabel = fmtY(+refVal.toPrecision(12));
     return czTrimAxisZeros(refLabel.replace(/[\d.,]+/, function(numStr){
       var decMatch = numStr.match(/\.(\d+)/);
       return decMatch ? "0." + "0".repeat(decMatch[1].length) : "0";
@@ -5361,7 +5367,7 @@ document.querySelectorAll(".mtbtn").forEach(function(btn){
   });
 })();
 </script>
-<script src="percapita.js?v=6"></script>
+<script src="percapita.js?v=7"></script>
 <script src="ppp.js?v=1"></script>
 <script src="mobile.js?v=55" defer></script>
 </body>

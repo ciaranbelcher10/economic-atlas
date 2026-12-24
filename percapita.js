@@ -162,8 +162,21 @@
       var mm = /(\d[\d,]*(?:\.\d+)?)/.exec(String(base[q])), nn = mm && Number(mm[1].replace(/,/g, ""));
       if(nn && ticks[q].value){ power = Math.round(Math.log10(Math.abs(ticks[q].value) / nn)); break; }
     }
+    // v2.1.2: each label must also say its own value: a step of 2.5 read "3", "5", "8"
+    var step = Infinity;
+    for(var s = 1; s < ticks.length; s++){ step = Math.min(step, Math.abs(ticks[s].value - ticks[s-1].value) || Infinity); }
+    function rounded(ls){
+      for(var k = 0; k < ls.length; k++){
+        var m = /(\d[\d,]*(?:\.\d+)?)/.exec(String(ls[k])), val = Math.abs(ticks[k].value);
+        if(!m || !val || !isFinite(val)) continue;
+        var num = Number(m[1].replace(/,/g, "")), scale = Math.pow(10, num ? Math.round(Math.log10(val / num)) : power);
+        var off = Math.abs(val / scale - num), half = 0.5 * Math.pow(10, -(m[1].split(".")[1] || "").length);
+        if(off * scale > step * 0.02 && off <= half * 1.001) return true;
+      }
+      return false;
+    }
     var out = base;
-    for(var extra = 1; extra <= 6 && !uniq(out); extra++){
+    for(var extra = 1; extra <= 6 && (!uniq(out) || rounded(out)); extra++){
       out = ticks.map(function(t, k){ return refine(base[k], t.value, extra, power); });
     }
     ticks.__eaFmt = fmt; ticks.__eaLabels = out;

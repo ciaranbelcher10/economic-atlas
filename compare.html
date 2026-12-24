@@ -1843,6 +1843,7 @@ var _cs = getComputedStyle(document.documentElement);
 var TOOLTIP_BG = _cs.getPropertyValue("--panel").trim() || "#fff";
 var TOOLTIP_INK = _cs.getPropertyValue("--ink").trim() || "#171B1E";
 var TOOLTIP_HAIR = _cs.getPropertyValue("--hair").trim() || "#E4E6E1";
+var AXIS_INK = _cs.getPropertyValue("--ink2").trim() || "#5A6167";
 var MUTED_INK = _cs.getPropertyValue("--ink2").trim() || "#8A9099";
 // No-data map fill is theme-aware (a plain grey that reads fine on a
 // white page is nearly invisible on a dark one) -- matches the same
@@ -5440,6 +5441,13 @@ var charts = {};
 function metricHasHistory(concept){
   return ALL_COUNTRIES.some(function(c){ var p = historyPoints(c, concept); return p && p.length > 1; });
 }
+// v2.1.2: y-axis labels that differ and say their own value, without trailing zeros ("$500bn", "$1tn", "$1.5tn")
+function axisTicks(fmt){
+  return function(v, i, ticks){
+    var s = window.EA_axisTick ? EA_axisTick(fmt, v, i, ticks) : fmt(v);
+    return String(s).replace(/(\.\d*[1-9])0+(?!\d)|\.0+(?!\d)/, function(m, keep){ return keep || ""; });
+  };
+}
 function buildBarChart(canvas, concept){
   var rows = selected.map(function(c){
     var dv = getDisplayValue(c, concept);
@@ -5506,12 +5514,12 @@ function buildBarChart(canvas, concept){
         }
       },
       scales: {
-        y: Object.assign({grid: {color: "#E4E6E1"}, border: {display: false},
-            ticks: {callback: function(v){
+        y: Object.assign({grid: {color: TOOLTIP_HAIR}, border: {display: false},
+            ticks: {color: AXIS_INK, callback: axisTicks(function(v){
               if(isMoneyConcept(concept) && !isCumulative) return curFmt(v, firstReal.rawUnit || cardUnit(concept), 0);
               return axisTickLabel(v, concept, isCumulative);
-            }}}, concept === "business_confidence" ? centeredIndexScale(rows.map(function(r){ return r.dv ? r.dv.value : null; })) : {}),
-        x: {grid: {display: false}, border: {color: "#E4E6E1"}}
+            })}}, concept === "business_confidence" ? centeredIndexScale(rows.map(function(r){ return r.dv ? r.dv.value : null; })) : {}),
+        x: {grid: {display: false}, border: {color: TOOLTIP_HAIR}, ticks: {color: AXIS_INK}}
       }
     }
   });
@@ -5561,7 +5569,7 @@ function buildLineChart(canvas, concept){
       responsive: true, maintainAspectRatio: false, animation: false,
       interaction: {mode: "nearest", axis: "x", intersect: false},
       plugins: {
-        legend: {position: "bottom", labels: {boxWidth: 10, font: {size: 11}}},
+        legend: {position: "bottom", labels: {color: AXIS_INK, boxWidth: 10, font: {size: 11}}},
         tooltip: {
           backgroundColor: TOOLTIP_BG, titleColor: TOOLTIP_INK, bodyColor: TOOLTIP_INK,
           borderColor: TOOLTIP_HAIR, borderWidth: 1,
@@ -5575,12 +5583,12 @@ function buildLineChart(canvas, concept){
         }
       },
       scales: {
-        x: {type: "category", grid: {display: false}, border: {color: "#E4E6E1"},
-            ticks: {maxTicksLimit: 8, callback: function(v){ return this.getLabelForValue(v).slice(0,4); }}},
-        y: Object.assign({grid: {color: "#E4E6E1"}, border: {display: false}, ticks: {callback: function(v){
+        x: {type: "category", grid: {display: false}, border: {color: TOOLTIP_HAIR},
+            ticks: {color: AXIS_INK, maxTicksLimit: 8, callback: function(v){ return this.getLabelForValue(v).slice(0,4); }}},
+        y: Object.assign({grid: {color: TOOLTIP_HAIR}, border: {display: false}, ticks: {color: AXIS_INK, callback: axisTicks(function(v){
           if(isCurrencyMetric) return curFmt(v, cardUnit(concept), 0);
           return axisTickLabel(v, concept);
-        }}}, concept === "business_confidence" ? centeredIndexScale(allYValues) : {})
+        })}}, concept === "business_confidence" ? centeredIndexScale(allYValues) : {})
       }
     }
   });
@@ -6053,7 +6061,7 @@ function fillCardChart(card, concept){
         return { country: r.country, value: r.dv ? r.dv.value : null, color: getCountryColor(r.country) };
       });
       var czSnapFmtY = (isMoneyConcept(concept) && !czIsCumulative)
-        ? function(v){ return curFmt(v, czRawUnit || cardUnit(concept), 0); }
+        ? function(v){ return curFmt(v, czRawUnit || cardUnit(concept), 2); }
         : function(v){ return axisTickLabel(v, concept, czIsCumulative); };
       window.EATLAS_CUSTOMIZE.wireSnapshot(czBtnBar, czSnapshotRows, CONCEPT_LABEL[concept] + pcTitle(concept) + barResult.titleSuffix, buildRealSrcNote(concept, barResult.rows.filter(function(r){ return r.dv != null; }).map(function(r){ return r.country; })), czSnapFmtY, concept + "_snapshot");
     }
@@ -7103,12 +7111,18 @@ window.EATLAS_COMPARE = {
   function czmTrimAxisZeros(str){
     return str.replace(/(\.\d*[1-9])0+(?!\d)|\.0+(?!\d)/g, function(m, keep){ return keep || ""; });
   }
+  // v2.1.2: labels that differ and say their own value (EA_axisTick, percapita.js)
   function czmAxisTickLabel(v, allTicks, fmtY){
-    var raw = Math.round(v * 100) / 100;
+    if(!allTicks.eaBase && typeof window !== "undefined" && window.EA_axisTick && allTicks.indexOf(v) >= 0){
+      var base = allTicks.slice(); base.eaBase = true;   // the plain label, for EA_axisTick to refine
+      var one = function(x){ return czmAxisTickLabel(x, base, fmtY); };
+      return czmTrimAxisZeros(EA_axisTick(one, v, allTicks.indexOf(v), allTicks.map(function(x){ return {value: x}; })));
+    }
+    var top = Math.max.apply(null, allTicks.map(Math.abs)), raw = Math.abs(v) < top * 1e-9 ? 0 : +v.toPrecision(12);
     if(raw !== 0) return czmTrimAxisZeros(fmtY(raw));
     var refVal = allTicks.reduce(function(best, t){ return Math.abs(t) > Math.abs(best) ? t : best; }, allTicks[0]);
     if(refVal === 0) return czmTrimAxisZeros(fmtY(0));
-    var refLabel = fmtY(Math.round(refVal * 100) / 100);
+    var refLabel = fmtY(+refVal.toPrecision(12));
     return czmTrimAxisZeros(refLabel.replace(/[\d.,]+/, function(numStr){
       var decMatch = numStr.match(/\.(\d+)/);
       return decMatch ? "0." + "0".repeat(decMatch[1].length) : "0";
@@ -8604,7 +8618,7 @@ window.EATLAS_COMPARE = {
   })();
 })();
 </script>
-<script src="percapita.js?v=6"></script>
+<script src="percapita.js?v=7"></script>
 <script src="ppp.js?v=1"></script>
 <script src="mobile.js?v=55" defer></script>
 </body>

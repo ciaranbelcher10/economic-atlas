@@ -69,7 +69,7 @@ def creator_for(source_text):
         if re.search(r"(?<![A-Za-z])" + re.escape(key) + r"(?![A-Za-z])", s):
             return {"@type": "Organization", "name": name}
     return CREATOR
-KIT_VERSION = "18"
+KIT_VERSION = "19"
 PERCAPITA_VERSION = "6"
 PPP_VERSION = "1"   # v2.0.19: ppp.js on GDP-family indicator pages
 PPP_ELIGIBLE = {"gdp_level", "gdp_real", "gdp_per_capita"}   # must match ppp.js ELIGIBLE
