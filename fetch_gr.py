@@ -81,13 +81,13 @@ FRED_SERIES = {
 # 1 Jan 2001: the ECB deposit rate did not apply to Greece before then, so
 # it is served from 2001-01. The page discloses this.
 SERIES_START = {"ecb_rate": "2001-01"}
-# trade_balance (XTNTVA01FIM667S) deliberately removed from the primary
+# trade_balance (XTNTVA01GRM667S) deliberately removed from the primary
 # FRED loop above -- confirmed dead (Aug 2026 data-quality sweep): every
 # unit/adjustment variant of this OECD-mirrored series on FRED shows
 # "Next Release Date: Not Available" stopped at 2025-12, not just this
 # one series ID. Kept here as a fallback constant only, tried after the
 # new Eurostat live source below, not as the primary path anymore.
-TRADE_BALANCE_FRED_FALLBACK = ("XTNTVA01FIM667S", "m", "Trade balance, goods, $ (OECD via FRED, backup series)", "$m", None, 1e-6)
+TRADE_BALANCE_FRED_FALLBACK = ("XTNTVA01GRM667S", "m", "Trade balance, goods, $ (OECD via FRED, backup series)", "$m", None, 1e-6)
 
 FRED_URL = ("https://api.stlouisfed.org/fred/series/observations"
             "?series_id={sid}&api_key={key}&file_type=json"
@@ -269,7 +269,7 @@ def fetch_eurostat_trade_world(stk_flow: str) -> list | None:
     ("Member States EU27 (from 2020) trade by BEC product group").
 
     Added Aug 2026 after the FRED/OECD-mirrored trade_balance series
-    (XTNTVA01FIM667S) was confirmed dead across every variant. This
+    (XTNTVA01GRM667S) was confirmed dead across every variant. This
     dataset was chosen specifically because -- unlike TEIET010/TEIET110
     (already ruled out; those never support individual member-state geo
     codes with a world partner, see this file's build notes) -- Eurostat

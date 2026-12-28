@@ -140,7 +140,7 @@ DOWN.clear()
 DOWN.add("eurostat-trade"); install()
 _, d4, log4 = run()
 tb = d4["series"]["trade_balance"]
-check("XTNTVA01CYM667S" in tb["label"] and tb["unit"] == "\u20acm", f"trade fallback is Maltese and converted to euro: {tb['label']}")
+check("XTNTVA01MTM667S" in tb["label"] and tb["unit"] == "\u20acm", f"trade fallback is Maltese and converted to euro: {tb['label']}")
 DOWN.clear()
 # FRED down entirely: FRED series absent this run, Eurostat ones kept
 DOWN.add("stlouisfed"); install()

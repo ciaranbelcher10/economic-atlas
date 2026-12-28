@@ -17,7 +17,6 @@ CFG = intl_fetch.Config(
     name='Bahrain', iso3='BHR', iso2='BH', cur='BHD', cur_word='dinars',
     out="data-bh.json", cpi='imf', policy=None, qnea=None,
     trade=None, trade_start='2000-01', unemployment='weo', gdp='wb', fx_floor=None, level_floor=None,
-    allow_shrink={'unemployment': 'v2.1.3: World Bank ILO model -> IMF WEO national rate, a shorter series; remove after the first data run'},
 )
 SERIES = intl_fetch.series_for(CFG)
 

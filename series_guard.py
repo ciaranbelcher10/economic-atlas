@@ -45,6 +45,16 @@ Exemptions
   (final demand, 190 points from 2010, the BLS headline measure). Put the
   reason in the value so the next reader knows why.
 
+Preferred sources (v2.1.4)
+--------------------------
+A backup can have the right shape and different values. On 24 Dec 2026
+Eurostat went unanswered for part of one run, and Greece's real GDP came from
+a FRED copy on another price reference year, about 4.4% higher, while three
+labour series changed from adjusted to unadjusted. So a series held from a
+dataset in PREFERRED is not replaced by that dataset's known backup until the
+preferred source has gone HOLD_DAYS without being confirmed. allow_shrink does
+not override this: it exists to let the preferred source in.
+
 Grafting
 --------
 When the incoming series is shorter but carries periods the previous one
@@ -60,6 +70,7 @@ This module deliberately checks SHAPE only. A series with the right shape and
 wrong values passes every check here.
 """
 
+import re
 from datetime import date, datetime, timezone
 
 __all__ = ["merge_series", "apply_guard", "describe_verdict"]
@@ -81,6 +92,31 @@ _STALE_DEFAULT = 550
 # A more up-to-date series from a different source replaces a longer one
 # only if it covers at least this many years. See merge_series.
 MIN_SPAN_YEARS_FOR_CURRENCY = 10
+
+
+# Preferred Eurostat dataset -> labels of its backups in the fetch scripts.
+PREFERRED = {
+    "une_rt_m": re.compile(r"\bLRHUTTTT"),
+    "namq_10_gdp": re.compile(r"\b(?:CP|CLV)MNAC(?:SCA|NSA|SA)B"),
+    "lfsi_emp_q": re.compile(r"\blfsq_[ae]rgan\b|\bLR(?:AC|EM)64"),
+}
+HOLD_DAYS = 14
+
+
+def _hold_for_preferred(label_new, label_prev, prev):
+    """Reason to keep prev when new is only its backup, else None."""
+    for dataset, backup in PREFERRED.items():
+        if dataset in str(label_prev) and dataset not in str(label_new) \
+           and backup.search(str(label_new)):
+            try:
+                seen = datetime.strptime(prev["confirmed_at"], "%Y-%m-%dT%H:%MZ")
+            except (KeyError, TypeError, ValueError):
+                return None     # no record of when it was last confirmed
+            days = (datetime.now(timezone.utc).replace(tzinfo=None) - seen).days
+            if days < HOLD_DAYS:
+                return (f"{dataset} did not answer; backup not used, last "
+                        f"confirmed {prev['confirmed_at']}")
+    return None
 
 
 def _span_years(first, last):
@@ -173,6 +209,8 @@ def merge_series(key, new, prev, allow_shrink=None):
       "new-allowed" incoming accepted via allow_shrink
       "new-current" a different source, more up to date, with >= 10 years:
                     accepted despite shorter history
+      "held"       previous kept: incoming is only the backup of a preferred
+                    source confirmed within HOLD_DAYS
     """
     allow_shrink = allow_shrink or {}
     ns, ps = _shape(new), _shape(prev)
@@ -187,6 +225,10 @@ def merge_series(key, new, prev, allow_shrink=None):
 
     r_new, r_prev = _rank(freq_new), _rank(freq_prev)
     end_new, end_prev = _period_end(last_new), _period_end(last_prev)
+
+    hold = _hold_for_preferred(label_new, label_prev, prev)
+    if hold:
+        return prev, "held", hold
 
     worse = []
     if bool(r_new) != bool(r_prev):
@@ -299,7 +341,7 @@ def apply_guard(out_series, prev_series, allow_shrink=None, log=print):
 
     if log:
         for k, (verdict, detail) in sorted(verdicts.items()):
-            if verdict in ("kept", "grafted", "new-stale", "new-allowed", "new-current"):
+            if verdict in ("kept", "grafted", "new-stale", "new-allowed", "new-current", "held"):
                 log(f"  [guard] {k}: {verdict.upper()} ({detail})")
         carried = [k for k, (v, _) in verdicts.items() if v == "carried-over"]
         if carried:
@@ -326,6 +368,8 @@ def _source_confirmed(verdict, incoming, prev):
 
       new, new-allowed, new-stale   the source's own series was stored
       grafted                        the source supplied the newest points
+      held                           nothing: the source did not answer, so the
+                                     earlier stamp stays and HOLD_DAYS runs
       kept                           the incoming series was rejected; only a
                                      confirmation if it reached at least as far
                                      as what we hold, at the same cadence (a

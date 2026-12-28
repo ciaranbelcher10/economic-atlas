@@ -23,6 +23,8 @@ from __future__ import annotations
 import json
 import requests
 
+import eurostat_retry  # noqa: F401  (retries Eurostat; see that module)
+
 BASE = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp"
 CLV_UNIT = "CLV20"
 MIN_POINTS = 100

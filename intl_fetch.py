@@ -47,6 +47,7 @@ import time
 import requests
 
 import bis_daily
+import eurostat_retry  # noqa: F401  (retries Eurostat; see that module)
 import imf_weo
 import series_guard
 

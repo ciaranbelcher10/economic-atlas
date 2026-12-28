@@ -22,6 +22,7 @@ import sys
 
 import requests
 
+import eurostat_retry  # noqa: F401  (retries Eurostat; see that module)
 from fx_config import COUNTRY_FX
 
 OUT = "data-population.json"

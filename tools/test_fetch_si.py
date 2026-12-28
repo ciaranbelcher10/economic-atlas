@@ -107,7 +107,7 @@ check(all(("AT" not in x[5:] and "BE" not in x[5:]) for x in fred_ids if x.start
       f"no Belgian or Austrian series ids left: {fred_ids}")
 check({"CP0000SIM086NEST", "ECBDFR", "DEXUSEU"} <= set(fred_ids) and "IRLTLT01SIM156N" not in fred_ids and not {"LRAC64TTSIQ156S", "LREM64TTSIQ156S"} & set(fred_ids),
       f"asks FRED for the Slovenian ids, and no longer for the bond yield (v1.9.54): {fred_ids}")
-check("CPMNACSCAB1GQEE" not in fred_ids and "LRHUTTTTSIM156S" not in fred_ids, "Eurostat GDP/unemployment used, FRED copies not fetched")
+check("CPMNACSCAB1GQSI" not in fred_ids and "LRHUTTTTSIM156S" not in fred_ids, "Eurostat GDP/unemployment used, FRED copies not fetched")
 check(all("SIM086" in s[k]["label"] for k in ("cpi", "cpi_mom")), "HICP labels name the Slovenian series")
 check(s["cpi"]["points"][0][0] == "1997-01" and s["cpi_mom"]["points"][0][0] == "1996-02", f"HICP not trimmed (no SERIES_START for cpi): first {s['cpi']['points'][0][0]}")
 check(s["ecb_rate"]["points"][0][0] == "2007-01", f"ECB rate served from euro entry (2007-01): first {s['ecb_rate']['points'][0][0]}")
@@ -130,7 +130,7 @@ check(abs(s["cpi"]["points"][-1][1] - round(((100 + (_NC - 1) * 0.2) / (100 + (_
 DOWN.add("eurostat-gdp"); install()
 rc2, d2, _ = run()
 fred_ids2 = [u.split("series_id=")[1].split("&")[0] for u in SEEN if "stlouisfed" in u]
-check("CPMNACSCAB1GQEE" in fred_ids2 and "CLVMNACSCAB1GQEE" in fred_ids2, f"GDP fallback uses Slovenian FRED ids: {fred_ids2}")
+check("CPMNACSCAB1GQSI" in fred_ids2 and "CLVMNACSCAB1GQSI" in fred_ids2, f"GDP fallback uses Slovenian FRED ids: {fred_ids2}")
 DOWN.clear()
 # Eurostat unemployment down: FRED LRHUTTTTSIM156S
 DOWN.add("eurostat-unemp"); install()

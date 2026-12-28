@@ -34,6 +34,8 @@ import os
 import sys
 from datetime import datetime, timezone
 
+import eurostat_retry  # noqa: F401  (retries Eurostat; see that module)
+
 __all__ = ["NotThisHour", "check", "current_group", "script_group", "GROUPS"]
 
 # Keyed by script file, not by country code: a script knows its own name

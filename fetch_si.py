@@ -65,8 +65,8 @@ ALLOW_SHRINK = {"unemployment": "v1.6.34: OECD/FRED LRHUTTTT copy -> Eurostat un
 # key: (fred_id, freq 'm'|'q'|'a', label, unit, transform None|'yoy'|'mom'|'qoq', scale)
 FRED_SERIES = {
     "ecb_rate": ("ECBDFR", "d", "ECB deposit facility rate", "%", None, 1.0),
-    "gdp_level": ("CPMNACSCAB1GQEE", "q", "Nominal GDP, current prices, SCA (Eurostat)", "\u20acm", None, 1.0),
-    "gdp_real": ("CLVMNACSCAB1GQEE", "q", "Real GDP, chain-linked volumes, SCA (Eurostat)", "\u20acm", None, 1.0),
+    "gdp_level": ("CPMNACSCAB1GQSI", "q", "Nominal GDP, current prices, SCA (Eurostat)", "\u20acm", None, 1.0),
+    "gdp_real": ("CLVMNACSCAB1GQSI", "q", "Real GDP, chain-linked volumes, SCA (Eurostat)", "\u20acm", None, 1.0),
     "unemployment": ("LRHUTTTTSIM156S", "m", "Unemployment rate, 15+, SA (OECD harmonized)", "%", None, 1.0),
     # v1.9.54: bond_yield_10y comes from Eurostat irt_lt_mcby_m only. FRED's OECD copy (IRLTLT01SIM156N)
     # failed every run from 21 Oct 2026 while the pages still cited it; Eurostat is the fresher of the

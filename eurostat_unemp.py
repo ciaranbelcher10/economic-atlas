@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import requests
 
+import eurostat_retry  # noqa: F401  (retries Eurostat; see that module)
+
 BASE = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m"
 MIN_POINTS = 120
 UA = {"User-Agent": "economic-atlas/0.1"}

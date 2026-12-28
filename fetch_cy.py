@@ -69,8 +69,8 @@ ALLOW_SHRINK = {"unemployment": "v1.6.34: OECD/FRED LRHUTTTT copy -> Eurostat un
 # key: (fred_id, freq 'm'|'q'|'a', label, unit, transform None|'yoy'|'mom'|'qoq', scale)
 FRED_SERIES = {
     "ecb_rate": ("ECBDFR", "d", "ECB deposit facility rate", "%", None, 1.0),
-    "gdp_level": ("CPMNACSCAB1GQEE", "q", "Nominal GDP, current prices, SCA (Eurostat)", "\u20acm", None, 1.0),
-    "gdp_real": ("CLVMNACSCAB1GQEE", "q", "Real GDP, chain-linked volumes, SCA (Eurostat)", "\u20acm", None, 1.0),
+    "gdp_level": ("CPMNACSCAB1GQCY", "q", "Nominal GDP, current prices, SCA (Eurostat)", "\u20acm", None, 1.0),
+    "gdp_real": ("CLVMNACSCAB1GQCY", "q", "Real GDP, chain-linked volumes, SCA (Eurostat)", "\u20acm", None, 1.0),
     "unemployment": ("LRHUTTTTCYM156S", "m", "Unemployment rate, 15+, SA (OECD harmonized)", "%", None, 1.0),
     "cpi": ("CP0000CYM086NEST", "m", "HICP, all items, YoY", "%", "yoy", 1.0),
     "cpi_mom": ("CP0000CYM086NEST", "m", "HICP, all items, MoM", "%", "mom", 1.0),
