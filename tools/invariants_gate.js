@@ -40,6 +40,8 @@ const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 const only = process.argv.includes("--page") ? process.argv[process.argv.indexOf("--page") + 1] : null;
 
 // Third-currency series, by data file and key. Each needs a reason; each is an open item to fix at source.
+// v2.1.5: economies shown without an exchange rate, so their file has no pair to name the currency.
+const NO_FX = {"data-cu.json": "CUP"};
 const THIRD_CURRENCY = {
   // v2.0.1: Poland's trade has been in zloty since v1.9.139; its entry is gone. Add one here only with a reason.
 };
@@ -59,7 +61,7 @@ const thirdSeen = new Set();
 for (const f of dataFiles) {
   const d = JSON.parse(read(f)), code = f.slice(5, 7);
   ok(d.sample !== true, `${f}: sample flag is true`);
-  const own = ((d.fx_to_usd || {}).pair || "USD/").split("/")[0];
+  const own = ((d.fx_to_usd || {}).pair || NO_FX[f] || "USD/").split("/")[0];
   for (const [k, s] of Object.entries(d.series || {})) {
     const pts = s.points || [];
     ok(pts.length > 0, `${f} ${k}: empty series`);

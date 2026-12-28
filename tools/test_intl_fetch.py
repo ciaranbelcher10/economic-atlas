@@ -33,7 +33,7 @@ def raises(fn, *a):
 
 
 # International sources only: IMF, BIS, World Bank (and the site itself).
-ALLOWED = {"api.imf.org", "stats.bis.org", "api.worldbank.org", "ec.europa.eu", "theeconomicatlas.com"}
+ALLOWED = {"api-cepalstat.cepal.org", "api.imf.org", "stats.bis.org", "api.worldbank.org", "ec.europa.eu", "theeconomicatlas.com"}
 for f in ["intl_fetch.py", "intl_partners.py"] + [f"fetch_{c}.py" for c in CODES] + [f"fetch_{c}_trade_partners.py" for c in CODES]:
     src = open(f, encoding="utf-8").read()
     hosts = set(re.findall(r"https?://([A-Za-z0-9.-]+)", src))

@@ -31,6 +31,9 @@ Sources, by key:
 - unemployment: IMF WEO LUR, or the World Bank's ILO modelled estimate; Eurostat's
   Labour Force Survey rate, monthly (une_rt_m) or quarterly (une_rt_q), where it has one (v2.1.3).
 - debt_gdp, deficit: IMF WEO, actual years.
+- Cuba (v2.1.5) is not an IMF member: cpi="eclac" (the national index as CEPALSTAT, the
+  UN's Latin American database, republishes it), trade="wto" (annual totals in US$), and
+  fx=False: no exchange rate, so nothing is converted. omit= names series no source has.
 """
 from __future__ import annotations
 
@@ -55,6 +58,7 @@ UA = {"User-Agent": "economic-atlas/0.1 (+https://theeconomicatlas.com)"}
 IMF = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/"
 BIS = "https://stats.bis.org/api/v2/data/dataflow/BIS/"
 EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
+ECLAC = "https://api-cepalstat.cepal.org/cepalstat/api/v1/indicator/{ind}/data?members={member}&lang=en&format=json&in=1"
 WB_URL = "https://api.worldbank.org/v2/country/{iso3}/indicator/{code}?format=json&per_page=200"
 MONTHLY_MAX_AGE = 120
 TRADE_MAX_AGE = 200
@@ -76,7 +80,7 @@ class Config:
     cpi: str = "imf"               # "imf" monthly, "wb" annual, "weo" annual (v2.0.31, Sri Lanka) or "hicp" monthly (v2.1.3, Serbia)
     policy: tuple | None = None    # ("bis"|"mfs", start "YYYY-MM", "label", max_pct)
     qnea: tuple | None = None      # ("SA"|"NSA", start "YYYY-Qn") or None -> World Bank annual
-    trade: tuple | None = None     # (exports valuation, imports valuation), e.g. ("FOB", "CIF")
+    trade: tuple | str | None = None     # (exports valuation, imports valuation), e.g. ("FOB", "CIF")
     trade_start: str = "2000-01"   # first month, after any gap in the IMF's series
     unemployment: str = "weo"      # "weo", "wb", "une_rt_m" or "une_rt_q" (Eurostat, v2.1.3)
     gdp_yoy: str | None = None     # "eurostat": quarterly growth beside annual real GDP (v2.1.3, North Macedonia)
@@ -85,6 +89,10 @@ class Config:
     gdp: str = "wb"                # annual GDP level/real/growth: "wb" or "weo" (where WB's series breaks)
     fx_floor: str | None = None    # first year of fx_to_usd (and so of "Dollarise")
     level_floor: str | None = None # first year of the annual level series; defaults to fx_floor
+    nominal_floor: str | None = None  # v2.1.5: first year of nominal GDP alone (Cuba: 2021, see fetch_cu.py)
+    eclac_member: int | None = None   # v2.1.5: the economy's member id in CEPALSTAT
+    fx: bool = True                # v2.1.5: False = no usable exchange rate; the page has no US$ conversion
+    omit: tuple = ()               # v2.1.5: standard series that no source publishes for this economy
     allow_shrink: dict = field(default_factory=dict)
 
     @property
@@ -258,6 +266,40 @@ def cpi_imf(cfg: Config) -> dict:
     return out
 
 
+def eclac_index(payload: dict, iso3: str) -> list:
+    """v2.1.5: [[YYYY-MM, index]] from one CEPALSTAT monthly CPI reply (indicator 365)."""
+    body = payload["body"]
+    dims = {d["name"]: d for d in body["dimensions"]}
+    months = {m["id"]: int(m["order"]) for m in dims["Months"]["members"]}
+    years = {m["id"]: m["name"] for m in dims["Years__ESTANDAR"]["members"]}
+    my, yy = f"dim_{dims['Months']['id']}", f"dim_{dims['Years__ESTANDAR']['id']}"
+    out = {}
+    for row in body["data"]:
+        if row["iso3"] != iso3:
+            raise ValueError(f"CEPALSTAT: row for {row['iso3']}, expected {iso3}")
+        mo = months[row[my]]
+        if not 1 <= mo <= 12:
+            raise ValueError(f"CEPALSTAT: month {mo}")
+        per, v = f"{years[row[yy]]}-{mo:02d}", float(row["value"])
+        if out.get(per, v) != v:
+            raise ValueError(f"CEPALSTAT: two values for {per}")
+        out[per] = v
+    return sorted([p, v] for p, v in out.items())
+
+
+def cpi_eclac(cfg: Config) -> dict:
+    r = requests.get(ECLAC.format(ind=365, member=cfg.eclac_member), timeout=90, headers=UA)
+    print(f"  [eclac] CPI {cfg.iso3} status={r.status_code}")
+    r.raise_for_status()
+    idx = eclac_index(r.json(), cfg.iso3)
+    out = {}
+    for key, lag, hi in (("cpi", 12, 400), ("cpi_mom", 1, 100)):
+        pts = [p for p in pct_change(idx, lag) if p[0] >= cfg.cpi_start]
+        check_band(pts, -30, hi, f"CEPALSTAT {key}")
+        out[key] = require_current(pts, MONTHLY_MAX_AGE, f"CEPALSTAT {key}")
+    return out
+
+
 CROSS_YEARS = 8        # v2.0.31: last full years checked
 CROSS_TOL = 2.5        # points
 # Economies whose WEO inflation is on fiscal years, so the calendar-year average is
@@ -376,6 +418,17 @@ def trade(cfg: Config) -> dict:
     return out
 
 
+def trade_wto(cfg: Config) -> dict:
+    """v2.1.5: the WTO's annual merchandise totals, kept in US$."""
+    out = {}
+    for key, code in (("exports", "TX.VAL.MRCH.CD.WT"), ("imports", "TM.VAL.MRCH.CD.WT")):
+        pts = [[p, round(v / 1e6, 1)] for p, v in worldbank(cfg, code) if p >= cfg.trade_start[:4]]
+        out[key] = check_level(pts, f"WTO {key}")
+    m = dict(out["imports"])
+    out["trade_balance"] = [[p, round(v - m[p], 1)] for p, v in out["exports"] if p in m]
+    return out
+
+
 def unemployment(cfg: Config) -> list:
     if cfg.unemployment == "weo":
         pts = imf_weo.fetch(cfg.iso3, "LUR")
@@ -405,7 +458,8 @@ def weo_level(cfg: Config, ind: str) -> list:
 
 
 def wb_level(cfg: Config, code: str) -> list:
-    pts = [[p, round(v / 1e6, 1)] for p, v in worldbank(cfg, code) if not cfg.lfloor or p >= cfg.lfloor]
+    floor = cfg.nominal_floor or cfg.lfloor
+    pts = [[p, round(v / 1e6, 1)] for p, v in worldbank(cfg, code) if not floor or p >= floor]
     return check_level(pts, f"World Bank {code}")
 
 
@@ -419,6 +473,10 @@ def series_for(cfg: Config) -> list:
         s.append(("cpi", lambda: cpi_imf(cfg), {
             "cpi": "CPI, all items, change on same month a year earlier (IMF CPI)",
             "cpi_mom": "CPI, all items, change on previous month, not seasonally adjusted (IMF CPI)"}, "%", "months"))
+    elif cfg.cpi == "eclac":
+        s.append(("cpi", lambda: cpi_eclac(cfg), {
+            "cpi": "CPI, all items, change on same month a year earlier (national index, republished by UN ECLAC CEPALSTAT)",
+            "cpi_mom": "CPI, all items, change on previous month, not seasonally adjusted (national index, republished by UN ECLAC CEPALSTAT)"}, "%", "months"))
     elif cfg.cpi == "hicp":
         s.append(("cpi", lambda: cpi_hicp(cfg), {
             "cpi": "HICP, all items, change on same month a year earlier (Eurostat prc_hicp_minr)",
@@ -450,7 +508,13 @@ def series_for(cfg: Config) -> list:
                       f"Real GDP, constant prices, annual, actual years{from_floor} (IMF World Economic Outlook, NGDP_R)", u, "years"))
         else:
             s.append(("gdp_real", lambda: gdp_real_annual(cfg), f"Real GDP, constant prices, annual{from_floor} (World Bank)", u, "years"))
-    if cfg.trade:
+    if cfg.trade == "wto":
+        s.append(("trade", lambda: trade_wto(cfg), {
+            "exports": "Exports of goods, annual, US$ (World Trade Organization, via the World Bank)",
+            "imports": "Imports of goods, annual, US$ (World Trade Organization, via the World Bank)",
+            "trade_balance": "Trade balance, goods, annual, exports less imports, US$ (World Trade Organization, via the World Bank)",
+        }, "$m", "years"))
+    elif cfg.trade:
         xv, mv = cfg.trade
         s.append(("trade", lambda: trade(cfg), {
             "exports": f"Exports of goods, {xv}, US$ converted to {w} at the BIS monthly average rate (IMF international trade in goods)",
@@ -463,7 +527,8 @@ def series_for(cfg: Config) -> list:
         s.append(("gdp_growth", lambda: [[p, round(v, 1)] for p, v in weo(cfg, "NGDP_RPCH")],
                   "Real GDP growth, change on previous year, actual years (IMF World Economic Outlook, NGDP_RPCH)", "%", "years"))
     else:
-        s.append(("gdp_level", lambda: wb_level(cfg, "NY.GDP.MKTP.CN"), f"GDP, current prices, annual{from_floor} (World Bank)", u, "years"))
+        nf = f", from {cfg.nominal_floor}" if cfg.nominal_floor else from_floor
+        s.append(("gdp_level", lambda: wb_level(cfg, "NY.GDP.MKTP.CN"), f"GDP, current prices, annual{nf} (World Bank)", u, "years"))
         s.append(("gdp_growth", lambda: pct_change(worldbank(cfg, "NY.GDP.MKTP.KN"), 1),
                   "Real GDP growth, change on previous year (World Bank)", "%", "years"))
     if cfg.unemployment == "weo":
@@ -479,7 +544,7 @@ def series_for(cfg: Config) -> list:
     s.append(("deficit", lambda: weo(cfg, imf_weo.DEFICIT), "General government net lending/borrowing, % of GDP (IMF WEO)", "%", "years"))
     s.append(("current_account", lambda: worldbank(cfg, "BN.CAB.XOKA.GD.ZS"), "Current account balance, % of GDP (World Bank)", "%", "years"))
     s.append(("fdi", lambda: worldbank(cfg, "BX.KLT.DINV.WD.GD.ZS"), "FDI net inflows, % of GDP (World Bank)", "%", "years"))
-    return s
+    return [x for x in s if x[0] not in cfg.omit]
 
 
 # ---------------------------------------------------------------- run
@@ -551,7 +616,8 @@ def run(cfg: Config) -> int:
             prev_full = json.load(f)
     except Exception:
         prev_full = {}
-    fx(cfg, out, prev_full)
+    if cfg.fx:
+        fx(cfg, out, prev_full)
     series_guard.apply_guard(out["series"], prev_full.get("series", {}), allow_shrink=cfg.allow_shrink)
     if not out["series"]:
         print("\nNothing fetched.")

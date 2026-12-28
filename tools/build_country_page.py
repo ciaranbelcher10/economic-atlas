@@ -221,14 +221,18 @@ def main():
                                    ("IMF", "the IMF", "IMF", "https://www.imf.org"),
                                    ("BIS", "the Bank for International Settlements", "Bank for International Settlements", "https://www.bis.org"),
                                    ("ECB", "the European Central Bank", "European Central Bank", "https://www.ecb.europa.eu"),
-                                   ("World Bank", "the World Bank", "World Bank", "https://data.worldbank.org")):
+                                   ("World Bank", "the World Bank", "World Bank", "https://data.worldbank.org"),
+                                   ("ECLAC", "UN ECLAC", "UN ECLAC (CEPALSTAT)", "https://statistics.cepal.org/portal/cepalstat/index.html?lang=en"),
+                                   ("World Trade Organization", "the World Trade Organization", "World Trade Organization", "https://www.wto.org")):
         if re.search(r"\b" + word + r"\b", blob):
             provs.append((text, label, url))
     for nat in spec.get("national_sources", []):
         provs.append((nat["name"], nat.get("label") or re.sub(r"^the ", "", nat["name"]).split(", ")[0], nat["url"]))
     # FRED is credited for exchange rates only, unless it also serves data series (eurozone pages).
     fred_more = any("FRED" in v.get("source", "") for k, v in SRC.items() if not k.startswith("fx_") and k in served)
-    provs.append(("FRED, Federal Reserve Bank of St. Louis" + ("" if fred_more else " (exchange rates)"), "FRED", "https://fred.stlouisfed.org"))
+    no_fx = bool(spec.get("fx", {}).get("none"))   # v2.1.5: no exchange rate, so nothing on the page comes from FRED
+    if fred_more or not no_fx:
+        provs.append(("FRED, Federal Reserve Bank of St. Louis" + ("" if fred_more else " (exchange rates)"), "FRED", "https://fred.stlouisfed.org"))
     words = [p[0] for p in provs]
     credits = ", ".join(words[:-1]) + " and " + words[-1] if len(words) > 1 else words[0]
     buttons = "".join(f'<a class="ea-btn sm" href="{u}">{l}</a>' for _, l, u in provs)
@@ -436,6 +440,10 @@ def main():
     m = re.search(r"ISO_GLYPH = \{[^}]*\}", s)
     if m and cur and spec.get("glyph") and not re.search(r"\b" + cur + r"\s*:", m.group(0)):
         s = s[:m.end() - 1].rstrip() + f", {cur}:{json.dumps(spec['glyph'])}" + s[m.end() - 1:]
+
+    # ---------- no exchange rate (v2.1.5, Cuba) ----------
+    if no_fx:
+        sub('dollarBtn.title="Exchange rate not available yet";', 'dollarBtn.title="No single exchange rate: figures stay in the published currency";')
 
     # ---------- IMF partner wording (v2.0.29) ----------
     # Partner maps fetched from the IMF's IMTS (spec "partners": "imf"; the Russia and

@@ -34,6 +34,10 @@ SUPERSEDED = {
     "test_uk_current_account_q_render.js": OLD_LAYOUT, "test_ez_ca.py": "the euro area source changed", "test_fetch_cn.py": "China's sources changed",
 }
 
+# v2.1.5: tests with a time limit inside them. Run one at a time after the others: beside a heavy
+# test they were stopped by their own limit on 28 Dec 2026, with nothing wrong.
+ALONE = {"test_chartmaker_stress.js", "test_invariants_gate_loud.js"}
+
 
 def run(path):
     name = os.path.basename(path)
@@ -63,8 +67,10 @@ def main():
         tests = [t for t in tests if not t.endswith(".js")]
         print(f"jsdom not found: {n - len(tests)} page tests not run")
     bad = 0
-    with ThreadPoolExecutor(2) as pool:
-        for name, code, out in pool.map(run, tests):
+    alone = [t for t in tests if os.path.basename(t) in ALONE]
+    with ThreadPoolExecutor(2) as pool, ThreadPoolExecutor(1) as single:
+        results = list(pool.map(run, [t for t in tests if t not in alone])) + list(single.map(run, alone))
+        for name, code, out in results:
             if code:
                 bad += 1
                 lines = [x.strip() for x in out.splitlines() if "FAIL" in x or "Error" in x][:3] or out.strip().splitlines()[-1:]

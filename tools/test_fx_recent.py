@@ -99,7 +99,7 @@ with tempfile.TemporaryDirectory() as d:
     check(run({}, [])["history"] == annual, "both down, nothing committed: annual rates")
 F.fetch, F.fetch_imf, F.committed_months = keep
 homes = {f[5:7].upper() for n_, (h_, s_, _q) in C.COUNTRY_FX.items() if h_ in C.ANNUAL for f in [C.data_file(s_)]}
-check(homes - set(F.ISO3) == {"ET", "TZ"}, f"every annual-rate economy has an IMF code: {homes - set(F.ISO3)}")
+check(homes - set(F.ISO3) == {"CU", "ET", "TZ"}, f"every annual-rate economy but Cuba (no rate), Ethiopia and Tanzania has an IMF code: {homes - set(F.ISO3)}")
 
 # Compare's yearly currency change must not notice the months
 src = js_fn("compare.html", "fxChangeSeries")

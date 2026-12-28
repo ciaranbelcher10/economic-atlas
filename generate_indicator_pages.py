@@ -82,6 +82,7 @@ from fx_recent import annual_history   # v2.0.38
 PREVIEW = _preview.PREVIEW
 
 COUNTRIES = {
+    "Cuba":          ("cu", "cuba", "CU", "North America"),
     "North Macedonia": ("mk", "north-macedonia", "MK", "Europe"),
     "Jamaica":       ("jm", "jamaica", "JM", "North America"),
     "Mongolia":      ("mn", "mongolia", "MN", "Asia"),
@@ -1763,6 +1764,9 @@ def rank_rows(ranking, catalogue_by_country):
             continue
 
         if ranking.get("usd"):
+            if not info["data"].get("fx_to_usd") and not gdp_in_usd(country, info["data"]):   # v2.1.5: Cuba
+                unranked.append((country, "no single exchange rate to convert to US dollars"))
+                continue
             val = _year_total_gdp(s, country, Y)
             prior = _year_total_gdp(s, country, Y - 1)
             if val is None:

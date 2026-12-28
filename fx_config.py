@@ -31,7 +31,7 @@ H10 = {
 # Currencies with no free official daily or monthly series: World Bank
 # PA.NUS.FCRF annual average, read from the country's own data file
 # (fx_to_usd, local currency per US$).
-ANNUAL = {"ARS", "CLP", "COP", "IDR", "ILS", "MAD", "PLN", "TRY", "CZK", "HUF", "RON", "SAR", "PHP", "VND", "NGN", "EGP", "PEN", "ISK", "PKR", "RUB", "CRC", "UAH", "BDT", "KES", "AED", "KZT", "DZD", "QAR", "KWD", "ETB", "DOP", "GHS", "GTQ", "UZS", "OMR", "AOA", "LKR", "RSD", "XOF", "TZS", "UYU", "AZN", "UGX", "JOD", "TND", "PYG", "BHD", "NPR", "HNL", "GEL", "BAM", "ZMW", "ALL", "AMD", "MNT", "JMD", "MKD"}
+ANNUAL = {"ARS", "CLP", "COP", "IDR", "ILS", "MAD", "PLN", "TRY", "CZK", "HUF", "RON", "SAR", "PHP", "VND", "NGN", "EGP", "PEN", "ISK", "PKR", "RUB", "CRC", "UAH", "BDT", "KES", "AED", "KZT", "DZD", "QAR", "KWD", "ETB", "DOP", "GHS", "GTQ", "UZS", "OMR", "AOA", "LKR", "RSD", "XOF", "TZS", "UYU", "AZN", "UGX", "JOD", "TND", "PYG", "BHD", "NPR", "HNL", "GEL", "BAM", "ZMW", "ALL", "AMD", "MNT", "JMD", "MKD", "CUP"}
 
 SYMBOL = {"USD": "$", "EUR": "\u20ac", "GBP": "\u00a3", "JPY": "\u00a5", "CAD": "C$", "AUD": "A$",
           "MXN": "MX$", "BRL": "R$", "SGD": "S$", "INR": "\u20b9", "KRW": "\u20a9", "IDR": "Rp",
@@ -96,7 +96,8 @@ NAME = {"USD": "US dollar", "EUR": "euro", "GBP": "pound", "JPY": "yen", "CAD": 
         "AMD": "Armenian dram",
         "MNT": "Mongolian tugrik",
         "JMD": "Jamaican dollar",
-        "MKD": "Macedonian denar"}
+        "MKD": "Macedonian denar",
+        "CUP": "Cuban peso"}
 QUOTE_NAME = {"USD": "US dollars", "EUR": "euros", "GBP": "pounds"}
 
 # Units of home currency per quoted figure, where one unit is worth very little.
@@ -278,6 +279,7 @@ COUNTRY_FX = {
     "Mongolia": ("MNT", "mn", ["USD"]),
     "Jamaica": ("JMD", "jm", ["USD"]),
     "North Macedonia": ("MKD", "mk", ["USD"]),
+    "Cuba": ("CUP", "cu", []),
 }
 
 NBSP = "\u00a0"
