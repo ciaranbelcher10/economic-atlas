@@ -37,6 +37,7 @@ twice = copy.deepcopy(REPLY); twice["body"]["data"].append(dict(twice["body"]["d
 check(raises(F.eclac_index, twice, "CUB"), "two values for one month are refused")
 check(raises(F.require_current, [["2026-05", 1.0]], F.MONTHLY_MAX_AGE, "x", F.datetime(2026, 12, 28, tzinfo=F.timezone.utc)), "a CPI that stops is not shown as current")
 
+check(fetch_cu.CFG.cpi_start == "2016-01", "inflation starts after the break in the index at January 2015")
 keys = [s[0] for s in fetch_cu.SERIES]
 check(sorted(keys) == ["cpi", "gdp_growth", "gdp_level", "gdp_real", "trade", "unemployment"], f"only the series with a current source ({keys})")
 real = F.worldbank

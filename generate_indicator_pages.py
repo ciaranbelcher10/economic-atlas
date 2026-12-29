@@ -899,6 +899,18 @@ HEADER_HTML_BASE = """<script>(function(){
  <a href="../zambia">Zambia</a>
  </div>
  <div class="dcol dlow">
+ <p class="dhead">North America</p>
+ <a href="../canada">Canada</a>
+ <a href="../costa-rica">Costa Rica</a>
+ <a href="../cuba">Cuba</a>
+ <a href="../dominican-republic">Dominican Republic</a>
+ <a href="../guatemala">Guatemala</a>
+ <a href="../honduras">Honduras</a>
+ <a href="../jamaica">Jamaica</a>
+ <a href="../mexico">Mexico</a>
+ <a href="../us">U.S.</a>
+ </div>
+ <div class="dcol dlow">
  <p class="dhead">Middle East</p>
  <a href="../bahrain">Bahrain</a>
  <a href="../israel">Israel</a>
@@ -908,17 +920,6 @@ HEADER_HTML_BASE = """<script>(function(){
  <a href="../qatar">Qatar</a>
  <a href="../saudiarabia">Saudi Arabia</a>
  <a href="../uae">United Arab Emirates</a>
- </div>
- <div class="dcol dlow">
- <p class="dhead">North America</p>
- <a href="../canada">Canada</a>
- <a href="../costa-rica">Costa Rica</a>
- <a href="../dominican-republic">Dominican Republic</a>
- <a href="../guatemala">Guatemala</a>
- <a href="../honduras">Honduras</a>
- <a href="../jamaica">Jamaica</a>
- <a href="../mexico">Mexico</a>
- <a href="../us">U.S.</a>
  </div>
  <div class="dcol dlow">
  <p class="dhead">South America</p>

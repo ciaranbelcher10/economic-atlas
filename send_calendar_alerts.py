@@ -251,6 +251,7 @@ COUNTRY_SLUGS = {
     "Mongolia": "mongolia",
     "Jamaica": "jamaica",
     "North Macedonia": "north-macedonia",
+    "Cuba": "cuba",
 }
 
 

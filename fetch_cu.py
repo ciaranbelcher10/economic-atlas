@@ -4,8 +4,9 @@ Run:  python3 fetch_cu.py   (no API key)
 International sources only, through intl_fetch.py, which documents every series and guard.
 Cuba is not a member of the IMF. Choices from the 28 Dec 2026 probe:
 - CPI: the statistics office's index as UN ECLAC republishes it (CEPALSTAT indicator 365), rates
-  worked out here. August 2026 gives 25.2% and November 38.1%, as the office announced. From 2011:
-  the index moves erratically before 2010. ECLAC has no figure for April and May 2023.
+  worked out here. August 2026 gives 25.2% and November 38.1%, as the office announced. From 2016:
+  the republished index has a break at January 2015 (up 3.1% in that month, so 2015 reads 5.7%
+  against ECLAC's own published 2.4%; the other years from 2012 agree). ECLAC has no figure for April and May 2023.
 - Nominal GDP from 2021 only: the unification of the two currencies on 1 January 2021 revalued it
   fivefold (107bn pesos in 2020, 545bn in 2021), so earlier years are not comparable.
 - Trade: the WTO's annual totals in US$. The IMF's monthly figures come from partner countries and
@@ -21,7 +22,7 @@ import intl_fetch
 
 CFG = intl_fetch.Config(
     name='Cuba', iso3='CUB', iso2='CU', cur='CUP', cur_word='pesos',
-    out="data-cu.json", cpi='eclac', eclac_member=249, cpi_start='2011-01', policy=None, qnea=None,
+    out="data-cu.json", cpi='eclac', eclac_member=249, cpi_start='2016-01', policy=None, qnea=None,
     trade='wto', trade_start='1990-01', unemployment='wb', gdp='wb', level_floor='1990', nominal_floor='2021',
     fx=False, omit=('debt_gdp', 'deficit', 'current_account', 'fdi'),
 )

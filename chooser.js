@@ -19,7 +19,7 @@
   var REGIONS = [
     {name: "Europe", countries: ["UK", "Eurozone", "Germany", "France", "Italy", "Spain", "Netherlands", "Ireland", "Poland", "Switzerland", "Austria", "Sweden", "Turkey", "Belgium", "Portugal", "Finland", "Greece", "Czechia", "Hungary", "Romania", "Slovakia", "Croatia", "Bulgaria", "Lithuania", "Estonia", "Latvia", "Slovenia", "Luxembourg", "Cyprus", "Malta", "Iceland", "Russia", "Ukraine", "Serbia", "Bosnia and Herzegovina", "Albania", "North Macedonia"]},
     {name: "Scandinavia", countries: ["Denmark", "Norway"]},
-    {name: "North America", countries: ["US", "Canada", "Mexico", "Costa Rica", "Dominican Republic", "Guatemala", "Honduras", "Jamaica"]},
+    {name: "North America", countries: ["US", "Canada", "Mexico", "Costa Rica", "Dominican Republic", "Guatemala", "Honduras", "Jamaica", "Cuba"]},
     {name: "Asia", countries: ["China", "Japan", "India", "South Korea", "Indonesia", "Singapore", "Thailand", "Malaysia", "Philippines", "Taiwan", "Vietnam", "Hong Kong", "Pakistan", "Bangladesh", "Kazakhstan", "Uzbekistan", "Sri Lanka", "Azerbaijan", "Nepal", "Georgia", "Armenia", "Mongolia"]},
     {name: "Oceania", countries: ["Australia", "New Zealand"]},
     {name: "Middle East", countries: ["Israel", "Saudi Arabia", "United Arab Emirates", "Qatar", "Kuwait", "Oman", "Jordan", "Bahrain"]},
